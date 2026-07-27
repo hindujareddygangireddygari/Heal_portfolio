@@ -52,7 +52,7 @@
     root.setAttribute('data-theme', t);
     try { localStorage.setItem('hr-theme', t); } catch (e) {}
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', t === 'dark' ? '#0B0D0C' : '#F5F4F1');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#0A0C0B' : '#F7F6F3');
   }
 
   if (toggle) {
@@ -98,30 +98,53 @@
     });
   }
 
-  /* ── Nav state + scroll progress ───────────────────────── */
+  /* ── Nav state, scroll progress, card parallax ─────────── */
   var nav = $('#nav');
   var scrollBar = $('#scrollBar');
   var navLinks = $$('.nav__links a');
   var sections = navLinks
     .map(function (a) { return $(a.getAttribute('href')); })
     .filter(Boolean);
+  var parallaxLayers = $$('.card__parallax');
+  var ticking = false;
 
   function onScroll() {
-    var y = window.scrollY || window.pageYOffset;
-    if (nav) nav.classList.toggle('is-stuck', y > 24);
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var y = window.scrollY || window.pageYOffset;
 
-    var max = document.documentElement.scrollHeight - window.innerHeight;
-    if (scrollBar) scrollBar.style.width = (max > 0 ? (y / max) * 100 : 0) + '%';
+      if (nav) nav.classList.toggle('is-stuck', y > 24);
 
-    var mid = y + window.innerHeight * 0.35;
-    var current = null;
-    sections.forEach(function (s) { if (s.offsetTop <= mid) current = s.id; });
-    navLinks.forEach(function (a) {
-      a.classList.toggle('is-active', a.getAttribute('href') === '#' + current);
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      if (scrollBar) scrollBar.style.width = (max > 0 ? (y / max) * 100 : 0) + '%';
+
+      var mid = y + window.innerHeight * 0.35;
+      var current = null;
+      sections.forEach(function (s) {
+        if (s.getBoundingClientRect().top + y <= mid) current = s.id;
+      });
+      navLinks.forEach(function (a) {
+        a.classList.toggle('is-active', a.getAttribute('href') === '#' + current);
+      });
+
+      // Cards: art drifts against the scroll direction inside its frame
+      if (!reduced) {
+        var vh = window.innerHeight;
+        parallaxLayers.forEach(function (layer) {
+          var r = layer.getBoundingClientRect();
+          if (r.bottom < -100 || r.top > vh + 100) return;
+          var centre = r.top + r.height / 2;
+          var off = (centre - vh / 2) / vh;
+          layer.style.setProperty('--py', clamp(off * 18, -12, 12).toFixed(1) + 'px');
+        });
+      }
+
+      processScroll();
     });
   }
   window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
 
   /* ── Mobile menu ───────────────────────────────────────── */
   var burger = $('#burger');
@@ -171,6 +194,8 @@
       if (e[0].isIntersecting) { stack.classList.add('is-live'); so.disconnect(); }
     }, { threshold: 0.3 });
     so.observe(stack);
+  } else if (stack) {
+    stack.classList.add('is-live');
   }
 
   /* ── Counters ──────────────────────────────────────────── */
@@ -219,7 +244,7 @@
   if (!coarse && !reduced) {
     $$('.tilt').forEach(function (el) {
       var soft = el.classList.contains('tilt--soft');
-      var maxA = soft ? 6 : 10;
+      var maxA = soft ? 6 : 9;
 
       el.addEventListener('mousemove', function (e) {
         var r = el.getBoundingClientRect();
@@ -264,6 +289,122 @@
   var track = $('#marqueeTrack');
   if (track) track.innerHTML += track.innerHTML;
 
+  /* ══ Responsive preview ═════════════════════════════════
+     A miniature site whose layout responds to the frame width,
+     not the viewport — so it can be resized right on the page. */
+  var rwStage = $('#rwStage');
+  var rwScaler = $('#rwScaler');
+  var rwFrame = $('#rwFrame');
+  var rwHandle = $('#rwHandle');
+  var rwWidthOut = $('#rwWidth');
+  var rwFade = $('#rwFade');
+  var rwPresets = $$('.rw__presets button');
+  var rwBps = $$('.rw__bp');
+
+  var RW_BASE = 1180, RW_MIN = 360;
+  var rwScale = 1, rwWidth = RW_BASE, rwHeight = 620, rwTouched = false, rwDemo = null;
+
+  // A narrower viewport stacks the page, so the emulated device gets taller.
+  function rwDeviceHeight(w) { return w >= 900 ? 620 : (w >= 640 ? 820 : 870); }
+
+  function rwApply(w) {
+    rwWidth = Math.round(clamp(w, RW_MIN, RW_BASE));
+    rwHeight = rwDeviceHeight(rwWidth);
+
+    if (rwFrame) {
+      rwFrame.style.setProperty('--vw', rwWidth + 'px');
+      rwFrame.style.setProperty('--vh', rwHeight + 'px');
+      rwFrame.style.setProperty('--fade', rwWidth < 900 ? 1 : 0);
+    }
+    if (rwWidthOut) rwWidthOut.textContent = rwWidth;
+    rwSizeStage();
+
+    rwPresets.forEach(function (b) {
+      b.classList.toggle('is-active', parseInt(b.dataset.w, 10) === rwWidth);
+    });
+
+    var bp = rwWidth >= 900 ? 'desktop' : (rwWidth >= 640 ? 'tablet' : 'mobile');
+    rwBps.forEach(function (el) { el.classList.toggle('is-live', el.dataset.bp === bp); });
+  }
+
+  function rwSizeStage() {
+    if (!rwStage) return;
+    var cs = getComputedStyle(rwStage);
+    rwStage.style.height =
+      rwHeight * rwScale + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 'px';
+  }
+
+  function rwFit() {
+    if (!rwStage || !rwScaler) return;
+    var cs = getComputedStyle(rwStage);
+    var inner = rwStage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    rwScale = clamp(inner / RW_BASE, 0.2, 1);
+    rwScaler.style.setProperty('--s', rwScale);
+    rwSizeStage();
+  }
+
+  if (rwStage && rwFrame) {
+    rwFit();
+    rwApply(RW_BASE);
+
+    rwPresets.forEach(function (b) {
+      b.addEventListener('click', function () {
+        rwTouched = true;
+        if (rwDemo) { clearTimeout(rwDemo); rwDemo = null; }
+        rwApply(parseInt(b.dataset.w, 10));
+      });
+    });
+
+    if (rwHandle) {
+      var dragFrom = 0, widthFrom = 0, dragging = false;
+
+      rwHandle.addEventListener('pointerdown', function (e) {
+        dragging = true;
+        rwTouched = true;
+        if (rwDemo) { clearTimeout(rwDemo); rwDemo = null; }
+        dragFrom = e.clientX;
+        widthFrom = rwWidth;
+        rwFrame.classList.add('is-dragging');
+        rwHandle.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+
+      rwHandle.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        // the frame is centred, so it grows from both edges at once
+        rwApply(widthFrom + ((e.clientX - dragFrom) / rwScale) * 2);
+      });
+
+      var endDrag = function () {
+        dragging = false;
+        rwFrame.classList.remove('is-dragging');
+      };
+      rwHandle.addEventListener('pointerup', endDrag);
+      rwHandle.addEventListener('pointercancel', endDrag);
+
+      rwHandle.addEventListener('keydown', function (e) {
+        var step = e.shiftKey ? 100 : 20;
+        if (e.key === 'ArrowLeft') { rwTouched = true; rwApply(rwWidth - step); e.preventDefault(); }
+        if (e.key === 'ArrowRight') { rwTouched = true; rwApply(rwWidth + step); e.preventDefault(); }
+      });
+    }
+
+    // Play the breakpoints once when the section first comes into view
+    if (!reduced && 'IntersectionObserver' in window) {
+      var ro = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting || rwTouched) return;
+        ro.disconnect();
+        var steps = [[820, 900], [390, 2000], [1180, 3300]];
+        steps.forEach(function (st) {
+          rwDemo = setTimeout(function () { if (!rwTouched) rwApply(st[0]); }, st[1]);
+        });
+      }, { threshold: 0.35 });
+      ro.observe(rwStage);
+    }
+
+    window.addEventListener('resize', function () { rwFit(); });
+  }
+
   /* ── Process: scroll-driven horizontal card flow ───────── */
   var wrap = $('#processWrap');
   var ptrack = $('#processTrack');
@@ -272,10 +413,8 @@
 
   function processScroll() {
     if (!wrap || !ptrack) return;
-    if (window.innerWidth <= 900 || reduced) {
-      ptrack.style.transform = '';
-      return;
-    }
+    if (window.innerWidth <= 900 || reduced) { ptrack.style.transform = ''; return; }
+
     var rect = wrap.getBoundingClientRect();
     var total = wrap.offsetHeight - window.innerHeight;
     var p = clamp(-rect.top / (total || 1), 0, 1);
@@ -296,10 +435,10 @@
     processScroll();
   }
 
-  window.addEventListener('scroll', processScroll, { passive: true });
   window.addEventListener('resize', sizeProcess);
-  window.addEventListener('load', sizeProcess);
+  window.addEventListener('load', function () { sizeProcess(); rwFit(); onScroll(); });
   sizeProcess();
+  onScroll();
 
   /* ── Hero canvas: drifting particle field ──────────────── */
   var canvas = $('#heroCanvas');
