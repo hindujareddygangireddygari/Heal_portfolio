@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Heal — Self Care App · UI/UX Case Study 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --deep:#2D5A40;--sage:#6BAA8A;--mint:#A8D5BA;--mintD:#7BBF9D;
+  --cream:#F7F3EE;--warm:#E8DDD0;--bg:#F0EDE8;
+  --text:#1A2E22;--muted:#7A8C82;
+  --accent:#E07A5F;--gold:#C9A84C;--lav:#9B8EC4;--sky:#7BBCD6;
+  --white:#FFFFFF;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+
+/* ── Keyframes ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes shimmer{0%{left:-100%}100%{left:200%}}
+@keyframes counterUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes drawLine{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Scroll reveal ── */
+.rv{opacity:0;transform:translateY(36px);transition:opacity .75s cubic-bezier(.22,1,.36,1),transform .75s cubic-bezier(.22,1,.36,1)}
+.rv.vis{opacity:1;transform:none}
+.rvl{opacity:0;transform:translateX(-36px);transition:opacity .75s .1s cubic-bezier(.22,1,.36,1),transform .75s .1s cubic-bezier(.22,1,.36,1)}
+.rvl.vis{opacity:1;transform:none}
+.rvr{opacity:0;transform:translateX(36px);transition:opacity .75s .15s cubic-bezier(.22,1,.36,1),transform .75s .15s cubic-bezier(.22,1,.36,1)}
+.rvr.vis{opacity:1;transform:none}
+.rvs{opacity:0;transform:scale(.88);transition:opacity .65s .1s ease,transform .65s .1s ease}
+.rvs.vis{opacity:1;transform:scale(1)}
+.d1{transition-delay:.07s!important}.d2{transition-delay:.14s!important}
+.d3{transition-delay:.21s!important}.d4{transition-delay:.28s!important}
+.d5{transition-delay:.35s!important}.d6{transition-delay:.42s!important}
+
+/* ── Nav ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:999;padding:13px 48px;display:flex;justify-content:space-between;align-items:center;background:rgba(247,243,238,.92);backdrop-filter:blur(14px);border-bottom:1px solid rgba(45,90,64,.07);transition:all .3s}
+nav.sc{padding:9px 48px;box-shadow:0 2px 22px rgba(0,0,0,.07)}
+.n-logo{font-family:'DM Serif Display',serif;font-size:20px;color:var(--deep);display:flex;align-items:center;gap:8px;text-decoration:none}
+.n-icon{width:30px;height:30px;background:var(--deep);border-radius:9px;display:flex;align-items:center;justify-content:center}
+.n-links{display:flex;gap:24px;list-style:none}
+.n-links a{font-size:12.5px;color:var(--muted);text-decoration:none;font-weight:500;transition:color .2s;position:relative}
+.n-links a::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:1.5px;background:var(--deep);transition:width .3s}
+.n-links a:hover{color:var(--deep)}
+.n-links a:hover::after{width:100%}
+
+/* ── Shared layout ── */
+.wrap{max-width:1180px;margin:0 auto;padding:0 80px}
+.sec{padding:96px 0}
+.overline{font-size:10px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:var(--sage);margin-bottom:10px}
+.sh{font-family:'DM Serif Display',serif;font-size:40px;line-height:1.1;color:var(--deep);margin-bottom:14px}
+.ssub{font-size:15px;line-height:1.75;color:var(--muted);max-width:580px;margin-bottom:44px}
+.div{height:1px;background:linear-gradient(90deg,transparent,var(--warm) 30%,var(--warm) 70%,transparent);margin:0 80px}
+
+/* ── Cards ── */
+.card{background:#fff;border-radius:22px;padding:26px;border:1px solid rgba(45,90,64,.07)}
+.cardd{background:var(--deep);border-radius:22px;padding:26px}
+.cardc{background:var(--cream);border-radius:22px;padding:26px}
+.hov{transition:transform .3s,box-shadow .3s;cursor:pointer}
+.hov:hover{transform:translateY(-5px);box-shadow:0 16px 48px rgba(45,90,64,.12)}
+
+/* ── Tags ── */
+.tag{display:inline-block;padding:4px 12px;border-radius:18px;font-size:11px;font-weight:600;letter-spacing:1px;margin:3px}
+.tm{background:#D4EBE0;color:var(--deep)}.tw{background:#EDE0D4;color:#7A4530}
+.tsk{background:#D0E8F2;color:#1E5E7A}.tl{background:#EAE6F5;color:#4A3880}
+
+/* ── HERO ── */
+#hero{min-height:100vh;background:var(--deep);display:flex;flex-direction:column;justify-content:center;padding:120px 80px 80px;position:relative;overflow:hidden}
+.orb{position:absolute;border-radius:50%;pointer-events:none}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;max-width:1180px}
+.htag{display:inline-flex;align-items:center;gap:6px;background:rgba(168,213,186,.15);border:1px solid rgba(168,213,186,.25);color:var(--mint);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:6px 16px;border-radius:20px;margin-bottom:22px;animation:fadeUp .8s ease both}
+.hh1{font-family:'DM Serif Display',serif;font-size:62px;line-height:1.04;color:#fff;margin-bottom:18px;animation:fadeUp .9s .1s ease both}
+.hh1 em{color:var(--mint);font-style:italic}
+.hsub{font-size:15.5px;line-height:1.75;color:rgba(255,255,255,.58);margin-bottom:32px;animation:fadeUp .9s .2s ease both;max-width:460px}
+.htags{display:flex;flex-wrap:wrap;gap:7px;animation:fadeUp .9s .3s ease both}
+.hti{background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);font-size:11px;padding:5px 14px;border-radius:18px;border:1px solid rgba(255,255,255,.12)}
+.hstats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px;margin-top:36px;animation:fadeUp .9s .4s ease both}
+.hstat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:18px;text-align:center}
+.hsn{font-family:'DM Serif Display',serif;font-size:30px;color:var(--mint)}
+.hsl{font-size:11px;color:rgba(255,255,255,.42);margin-top:4px}
+.hphones{animation:float 6s ease-in-out infinite;display:flex;justify-content:center;align-items:flex-end;gap:14px}
+.sh-hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:rgba(255,255,255,.28);font-size:11px;letter-spacing:1px;animation:fadeUp 1s 1.5s both}
+.sdot{width:6px;height:6px;background:rgba(255,255,255,.32);border-radius:50%;animation:pulse 1.6s ease-in-out infinite}
+
+/* ── iPhone frame ── */
+.iphone{width:204px;background:#181818;border-radius:44px;padding:6px;position:relative;flex-shrink:0;box-shadow:0 0 0 1px #2a2a2a,0 0 0 3px #111,0 28px 64px rgba(0,0,0,.32)}
+.iphone::before{content:'';position:absolute;top:12px;left:50%;transform:translateX(-50%);width:58px;height:13px;background:#181818;border-radius:20px;z-index:10}
+.sc2{width:192px;height:420px;border-radius:38px;overflow:hidden;display:flex;flex-direction:column;font-size:10px}
+.sb2{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 14px;flex-shrink:0}
+.sbt{font-size:11px;font-weight:700}
+.bn2{height:52px;display:flex;justify-content:space-around;align-items:center;padding:0 6px 8px;flex-shrink:0;border-top:.5px solid rgba(0,0,0,.08)}
+.bni2{display:flex;flex-direction:column;align-items:center;gap:2px;width:40px}
+.bni2 svg{width:17px;height:17px}
+.bni2 span{font-size:7.5px;font-weight:500}
+.bdot2{width:4px;height:4px;border-radius:50%;background:var(--deep)}
+.pb2{flex:1;overflow:hidden;display:flex;flex-direction:column;padding:9px 11px 7px}
+.cw2{background:#fff;border-radius:11px;padding:9px;border:1px solid var(--warm)}
+.cd2{background:var(--deep);border-radius:11px;padding:9px}
+.pill2{display:inline-flex;align-items:center;padding:2px 7px;border-radius:10px;font-size:8px;font-weight:600}
+
+/* ── Full iPhone (456px — case study section) ── */
+.iphf{width:216px;background:#181818;border-radius:46px;padding:6px;position:relative;flex-shrink:0;box-shadow:0 0 0 1px #2a2a2a,0 0 0 3px #111,0 28px 64px rgba(0,0,0,.28)}
+.iphf::before{content:'';position:absolute;top:13px;left:50%;transform:translateX(-50%);width:62px;height:14px;background:#181818;border-radius:20px;z-index:10}
+.scf{width:204px;height:456px;border-radius:40px;overflow:hidden;display:flex;flex-direction:column;font-size:10px}
+.sbf{height:32px;display:flex;justify-content:space-between;align-items:center;padding:0 16px;flex-shrink:0}
+.bnf{height:56px;display:flex;justify-content:space-around;align-items:center;padding:0 8px 10px;flex-shrink:0;border-top:.5px solid rgba(0,0,0,.08)}
+.bnif{display:flex;flex-direction:column;align-items:center;gap:2px;width:42px}
+.bnif svg{width:18px;height:18px}
+.bnif span{font-size:8px;font-weight:500}
+.bdotf{width:4px;height:4px;border-radius:50%;background:var(--deep)}
+.pbf{flex:1;overflow:hidden;display:flex;flex-direction:column;padding:10px 12px 8px}
+.cwf{background:#fff;border-radius:12px;padding:10px;border:1px solid var(--warm)}
+.cdf{background:var(--deep);border-radius:12px;padding:10px}
+
+/* ── Desktop ── */
+.df{background:#fff;border-radius:14px;box-shadow:0 0 0 1.5px #ddd,0 20px 60px rgba(0,0,0,.11);overflow:hidden}
+.dc{background:#F2F2F2;border-bottom:1px solid #E0E0E0;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.ddots{display:flex;gap:5px}
+.ddot{width:11px;height:11px;border-radius:50%}
+.durl{flex:1;background:#fff;border-radius:6px;padding:5px 12px;font-size:11px;color:#aaa;border:1px solid #E8E8E8}
+.dbody{display:flex;height:540px}
+.dside{width:210px;background:var(--deep);flex-shrink:0}
+.dlogo{padding:18px 14px 13px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:9px}
+.dnav{padding:11px 10px;display:flex;flex-direction:column;gap:2px}
+.dni{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;font-size:12px;color:rgba(255,255,255,.5)}
+.dni svg{width:14px;height:14px;flex-shrink:0}
+.dni.act{background:rgba(168,213,186,.14);color:var(--mint);font-weight:600}
+.dmain{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.dtop{display:flex;align-items:center;justify-content:space-between;padding:13px 20px;border-bottom:1px solid var(--warm);flex-shrink:0}
+.dcon{flex:1;padding:16px 20px;background:var(--bg);overflow:hidden}
+.dcard{background:#fff;border-radius:13px;padding:15px;border:1px solid var(--warm)}
+.dcdd{background:var(--deep);border-radius:13px;padding:15px}
+
+/* ── Process ── */
+.psteps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative}
+.psteps::before{content:'';position:absolute;top:26px;left:10%;right:10%;height:1.5px;background:linear-gradient(90deg,var(--mint),var(--sage));z-index:0}
+.pstep{text-align:center;position:relative;z-index:1}
+.pcirc{width:52px;height:52px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--cream);border:2px solid var(--mint)}
+
+/* ── Persona grid ── */
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.pcard{background:var(--cream);border-radius:18px;padding:20px;transition:transform .3s,box-shadow .3s}
+.pcard:hover{transform:translateY(-4px);box-shadow:0 12px 36px rgba(45,90,64,.1)}
+
+/* ── Thank You ── */
+#ty{background:var(--deep);min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:80px;position:relative;overflow:hidden}
+.fbi{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:11px 15px;font-family:'DM Sans',sans-serif;font-size:14px;color:#fff;resize:none;outline:none;transition:border-color .2s;margin-bottom:12px}
+.fbi::placeholder{color:rgba(255,255,255,.32)}
+.fbi:focus{border-color:var(--mint)}
+.fbb{background:var(--mint);color:var(--deep);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;padding:13px 28px;border:none;border-radius:13px;cursor:pointer;transition:transform .2s,background .2s;width:100%}
+.fbb:hover{background:#8ecda8;transform:translateY(-2px)}
+.star{font-size:22px;cursor:pointer;transition:transform .2s;filter:grayscale(1);display:inline-block}
+.star.on,.star:hover{filter:grayscale(0);transform:scale(1.15)}
+
+/* ── Screens horizontal scroll ── */
+.screens-scroll{display:flex;gap:24px;overflow-x:auto;padding:4px 80px 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.screens-scroll::-webkit-scrollbar{display:none}
+.scol{display:flex;flex-direction:column;align-items:center;gap:10px;flex-shrink:0}
+.slbl{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.5px}
+</style>
+</head>
+<body>
+
+<!-- ═══ NAVIGATION ═══ -->
+<nav id="nav">
+  <a class="n-logo" href="#hero">
+    <div class="n-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3C8.5 3 5 6 5 10c0 5.5 7 13 7 13s7-7.5 7-13c0-4-3.5-7-7-7z" fill="#A8D5BA"/><circle cx="12" cy="10" r="2.5" fill="white" opacity=".9"/></svg></div>
+    Heal
+  </a>
+  <ul class="n-links">
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#research">Research</a></li>
+    <li><a href="#personas">Personas</a></li>
+    <li><a href="#ideation">Ideation</a></li>
+    <li><a href="#screens">Screens</a></li>
+    <li><a href="#desktop">Desktop</a></li>
+    <li><a href="#ty">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <div class="orb" style="width:520px;height:520px;background:rgba(168,213,186,.1);top:-150px;right:-120px;animation:float 8s ease-in-out infinite"></div>
+  <div class="orb" style="width:300px;height:300px;background:rgba(224,122,95,.07);bottom:80px;left:-60px;animation:float 10s ease-in-out infinite .5s"></div>
+  <div class="orb" style="width:200px;height:200px;background:rgba(155,142,196,.09);top:38%;right:14%;animation:float 12s ease-in-out infinite 1s"></div>
+
+  <div class="hgrid">
+    <div>
+      <div class="htag"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" fill="#A8D5BA" opacity=".4"/><circle cx="6" cy="6" r="2.5" fill="#A8D5BA"/></svg> UI/UX Case Study · 2026</div>
+      <h1 class="hh1">Designing peace<br/><em>in your pocket</em></h1>
+      <p class="hsub">Heal is a self-care companion that makes daily mental wellness simple, personal, and consistent — designed for real people navigating the relentless pressures of modern life.</p>
+      <div class="htags">
+        <span class="hti">Meditation</span><span class="hti">Mental Health</span><span class="hti">Sleep</span>
+        <span class="hti">Fitness Tracking</span><span class="hti">Journaling</span><span class="hti">Community</span><span class="hti">Expert Consult</span>
+      </div>
+      <div class="hstats" style="grid-template-columns:1fr 1fr;">
+        <div class="hstat"><div class="hsn">8 wk</div><div class="hsl">Duration</div></div>
+        <div class="hstat"><div class="hsn">87+</div><div class="hsl">Research responses</div></div>
+
+      </div>
+    </div>
+
+    <!-- Hero phones preview -->
+    <div class="hphones">
+      <!-- Splash screen -->
+      <div class="iphone" style="margin-bottom:24px;">
+        <div class="sc2" style="background:#1A3D2A;height:420px;justify-content:space-between;padding:34px 16px 22px;">
+          <div style="text-align:center;">
+            <div style="width:52px;height:52px;background:var(--mint);border-radius:18px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 3C8.5 3 5 6 5 10c0 5.5 7 13 7 13s7-7.5 7-13c0-4-3.5-7-7-7z" fill="#2D5A40"/><circle cx="12" cy="10" r="2.5" fill="#F7F3EE"/></svg></div>
+            <div style="font-family:'DM Serif Display',serif;font-size:30px;color:#fff;margin-top:4px;">Heal</div>
+            <p style="font-size:11px;color:rgba(255,255,255,.42);margin-top:6px;">Your wellness companion</p>
+          </div>
+          <div>
+            <div style="background:var(--mint);border-radius:14px;padding:13px;text-align:center;font-size:13px;font-weight:600;color:var(--deep);margin-bottom:9px;">Begin your journey →</div>
+            <p style="font-size:9px;color:rgba(255,255,255,.26);text-align:center;">Already have an account? Log in</p>
+          </div>
+        </div>
+      </div>
+      <!-- Home screen -->
+      <div class="iphone">
+        <div class="sc2" style="background:var(--bg);height:420px;">
+          <div class="sb2" style="color:var(--deep);"><span class="sbt">9:41</span></div>
+          <div class="pb2" style="gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;"><div><p style="font-size:9px;color:var(--muted);">Good morning,</p><div style="font-family:'DM Serif Display',serif;font-size:16px;color:var(--deep);">Priya ☀️</div></div><div style="width:30px;height:30px;background:var(--deep);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;">👤</div></div>
+            <div style="background:#FFF8E7;border-radius:11px;padding:8px 10px;display:flex;align-items:center;gap:6px;border:1px solid #F0E2A0;"><span style="font-size:14px;">🔥</span><div><div style="font-size:10px;font-weight:600;color:var(--deep);">12-day streak!</div></div></div>
+            <div class="cd2" style="padding:10px;"><p style="font-size:8px;color:rgba(255,255,255,.5);font-weight:600;margin-bottom:3px;">TODAY'S SESSION</p><div style="color:#fff;font-size:11px;font-weight:600;margin-bottom:6px;">5-min breathing</div><div style="background:var(--mint);border-radius:8px;padding:7px;text-align:center;font-size:10px;font-weight:600;color:var(--deep);">Start →</div></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <div class="cw2" style="text-align:center;padding:9px 4px;"><div style="font-size:17px;">🎵</div><div style="font-size:9px;font-weight:600;color:var(--deep);margin-top:2px;">Sleep</div></div>
+              <div class="cw2" style="text-align:center;padding:9px 4px;"><div style="font-size:17px;">✍️</div><div style="font-size:9px;font-weight:600;color:var(--deep);margin-top:2px;">Journal</div></div>
+              <div class="cw2" style="text-align:center;padding:9px 4px;"><div style="font-size:17px;">💪</div><div style="font-size:9px;font-weight:600;color:var(--deep);margin-top:2px;">Workout</div></div>
+              <div class="cw2" style="text-align:center;padding:9px 4px;"><div style="font-size:17px;">🩺</div><div style="font-size:9px;font-weight:600;color:var(--deep);margin-top:2px;">Consult</div></div>
+            </div>
+          </div>
+          <div class="bn2" style="background:#fff;">
+            <div class="bni2" style="color:var(--deep);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span style="color:var(--deep);font-weight:600;">Home</span><div class="bdot2"></div></div>
+            <div class="bni2" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Explore</span></div>
+            <div class="bni2" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>Community</span></div>
+            <div class="bni2" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sh-hint"><div class="sdot"></div>Scroll to explore</div>
+</section>
+
+<!-- ═══ OVERVIEW ═══ -->
+<div class="div"></div>
+<section id="overview">
+<div class="wrap sec">
+  <div class="rv"><div class="overline">00 — Project Overview</div></div>
+  <div class="rv d1"><div class="sh">Why Heal exists</div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:start;">
+    <div class="rvl">
+      <p style="font-size:15px;line-height:1.8;color:var(--text);margin-bottom:18px;">Today, millions of people face rising stress, burnout, and anxiety. The relentless pace of work, digital overload, and fragmented routines have created a quiet mental wellness crisis — one that existing apps make worse by adding complexity, not calm.</p>
+      <p style="font-size:15px;line-height:1.8;color:var(--muted);margin-bottom:18px;">People try wellness apps with hope. Then quit within two weeks, feeling guilty for missing sessions, judged for not being consistent, and overwhelmed by features they never asked for.</p>
+      <p style="font-size:15px;line-height:1.8;color:var(--muted);">Heal was designed as the antidote — a compassionate daily companion that fits naturally into real life. Not a subscription to guilt. A space to breathe.</p>
+      <div style="margin-top:26px;display:flex;flex-wrap:wrap;gap:6px;">
+        <span class="tag tm">UI/UX Design</span><span class="tag tw">Mobile App</span><span class="tag tsk">Design System</span><span class="tag tl">User Research</span><span class="tag tm">Figma 2026</span>
+      </div>
+    </div>
+    <div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="card hov rv d1" style="padding:22px;"><div style="font-size:28px;margin-bottom:8px;">📱</div><div style="font-weight:600;color:var(--deep);margin-bottom:5px;font-size:14px;">Mobile-first</div><p style="font-size:13px;">Designed for how people actually use their phones — short sessions that fit into real routines.</p></div>
+        <div class="card hov rv d2" style="padding:22px;"><div style="font-size:28px;margin-bottom:8px;">🤖</div><div style="font-weight:600;color:var(--deep);margin-bottom:5px;font-size:14px;">AI-personalised</div><p style="font-size:13px;">Daily mood check-ins feed an AI engine that recommends the right content for how you feel today.</p></div>
+        <div class="card hov rv d3" style="padding:22px;"><div style="font-size:28px;margin-bottom:8px;">🌱</div><div style="font-weight:600;color:var(--deep);margin-bottom:5px;font-size:14px;">No guilt design</div><p style="font-size:13px;">Warm tone, no shame for missed days. Heal feels like a trusted friend, not a fitness tracker.</p></div>
+        <div class="card hov rv d4" style="padding:22px;"><div style="font-size:28px;margin-bottom:8px;">👥</div><div style="font-weight:600;color:var(--deep);margin-bottom:5px;font-size:14px;">Community-led</div><p style="font-size:13px;">Circles, challenges, and expert consults make wellness a shared, supported experience.</p></div>
+      </div>
+      <!-- Info card -->
+      <div class="cardd rv d3" style="margin-top:14px;padding:24px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;">
+          <div><div style="font-size:9px;color:rgba(255,255,255,.4);letter-spacing:2px;text-transform:uppercase;margin-bottom:7px;">Tools</div><div style="font-size:13px;color:#fff;font-weight:500;line-height:1.5;">Figma<br/>Photoshop</div></div>
+          <div><div style="font-size:9px;color:rgba(255,255,255,.4);letter-spacing:2px;text-transform:uppercase;margin-bottom:7px;">Timeline</div><div style="font-size:13px;color:#fff;font-weight:500;line-height:1.5;">8 weeks<br/>Jan – Mar 2026</div></div>
+          <div><div style="font-size:9px;color:rgba(255,255,255,.4);letter-spacing:2px;text-transform:uppercase;margin-bottom:7px;">Platforms</div><div style="font-size:13px;color:#fff;font-weight:500;line-height:1.5;">iOS · Android<br/>Web dashboard</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ═══ DESIGN PROCESS ═══ -->
+<div class="div rv"></div>
+<section id="process">
+<div class="wrap sec">
+  <div class="rv"><div class="overline">01 — Design Process</div></div>
+  <div class="rv d1"><div class="sh">How we built Heal</div></div>
+  <div class="rv d2"><p class="ssub">A structured, human-centred design sprint — from discovering the real problem to delivering a tested, high-fidelity solution.</p></div>
+  <div class="psteps rv">
+    <div class="pstep rv d1">
+      <div class="pcirc">🔍</div>
+      <div style="font-weight:600;color:var(--deep);font-size:13px;margin-bottom:4px;">Discover</div>
+      <p style="font-size:11px;color:var(--muted);line-height:1.55;">User interviews, surveys &amp; competitor analysis</p>
+    </div>
+    <div class="pstep rv d2">
+      <div class="pcirc">📌</div>
+      <div style="font-weight:600;color:var(--deep);font-size:13px;margin-bottom:4px;">Define</div>
+      <p style="font-size:11px;color:var(--muted);line-height:1.55;">Personas, pain points &amp; problem statement</p>
+    </div>
+    <div class="pstep rv d3">
+      <div class="pcirc">💡</div>
+      <div style="font-weight:600;color:var(--deep);font-size:13px;margin-bottom:4px;">Ideate</div>
+      <p style="font-size:11px;color:var(--muted);line-height:1.55;">HMW questions, brainstorm &amp; sitemap</p>
+    </div>
+    <div class="pstep rv d4">
+      <div class="pcirc">✏️</div>
+      <div style="font-weight:600;color:var(--deep);font-size:13px;margin-bottom:4px;">Design</div>
+      <p style="font-size:11px;color:var(--muted);line-height:1.55;">Wireframes, UI system &amp; high-fidelity</p>
+    </div>
+    <div class="pstep rv d5">
+      <div class="pcirc">🧪</div>
+      <div style="font-weight:600;color:var(--deep);font-size:13px;margin-bottom:4px;">Test</div>
+      <p style="font-size:11px;color:var(--muted);line-height:1.55;">Testing, iteration &amp; delivery</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ═══ USER RESEARCH ═══ -->
+<div class="div rv"></div>
+<section id="research">
+<div class="wrap sec">
+  <div class="rv"><div class="overline">02 — User Research</div></div>
+  <div class="rv d1"><div class="sh">Listening before designing</div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-bottom:36px;">
+    <div class="rvl">
+      <div style="font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--deep);margin-bottom:14px;">Research methods</div>
+      <div style="display:flex;flex-direction:column;gap:11px;">
+        <div class="card rv d1" style="display:flex;align-items:center;gap:13px;padding:15px;"><div style="width:38px;height:38px;background:var(--deep);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">💬</div><div><div style="font-weight:600;font-size:13px;color:var(--deep);">In-depth interviews</div><p style="font-size:12px;">12 participants, ages 20–45, diverse occupations</p></div></div>
+        <div class="card rv d2" style="display:flex;align-items:center;gap:13px;padding:15px;"><div style="width:38px;height:38px;background:var(--accent);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">📋</div><div><div style="font-weight:600;font-size:13px;color:var(--deep);">Online survey</div><p style="font-size:12px;">87 responses across India</p></div></div>
+        <div class="card rv d3" style="display:flex;align-items:center;gap:13px;padding:15px;"><div style="width:38px;height:38px;background:var(--lav);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">🔍</div><div><div style="font-weight:600;font-size:13px;color:var(--deep);">Competitive analysis</div><p style="font-size:12px;">Calm, Headspace, Fabulous, Finch</p></div></div>
+        <div class="card rv d4" style="display:flex;align-items:center;gap:13px;padding:15px;"><div style="width:38px;height:38px;background:var(--sky);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">📊</div><div><div style="font-weight:600;font-size:13px;color:var(--deep);">App store review mining</div><p style="font-size:12px;">400+ critical reviews analysed for themes</p></div></div>
+      </div>
+    </div>
+    <div class="rvr">
+      <div style="font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--deep);margin-bottom:14px;">Key user quotes</div>
+      <div style="display:flex;flex-direction:column;gap:11px;">
+        <div style="padding:16px;border-left:3px solid var(--sage);background:#F0F7F3;border-radius:0 12px 12px 0;" class="rv d1"><p style="font-size:13px;font-style:italic;color:var(--deep);">"I want to feel better, not be told I'm doing it wrong."</p></div>
+        <div style="padding:16px;border-left:3px solid var(--accent);background:#FCF2EF;border-radius:0 12px 12px 0;" class="rv d2"><p style="font-size:13px;font-style:italic;color:var(--deep);">"Mornings are my only window. It has to be quick."</p></div>
+        <div style="padding:16px;border-left:3px solid var(--lav);background:#F2EFF9;border-radius:0 12px 12px 0;" class="rv d3"><p style="font-size:13px;font-style:italic;color:var(--deep);">"I need something that grows with me, not a rigid plan."</p></div>
+        <div style="padding:16px;border-left:3px solid var(--sky);background:#EEF6FB;border-radius:0 12px 12px 0;" class="rv d4"><p style="font-size:13px;font-style:italic;color:var(--deep);">"I tried 5 apps and quit all of them. None felt human."</p></div>
+      </div>
+    </div>
+  </div>
+  <!-- Stats -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;">
+    <div class="card hov rvs d1" style="text-align:center;padding:22px;"><div style="font-family:'DM Serif Display',serif;font-size:38px;color:var(--deep);">76%</div><p style="font-size:12px;margin-top:5px;">Feel anxious daily</p></div>
+    <div class="card hov rvs d2" style="text-align:center;padding:22px;"><div style="font-family:'DM Serif Display',serif;font-size:38px;color:var(--accent);">62%</div><p style="font-size:12px;margin-top:5px;">Tried meditation apps</p></div>
+    <div class="card hov rvs d3" style="text-align:center;padding:22px;"><div style="font-family:'DM Serif Display',serif;font-size:38px;color:var(--deep);">41%</div><p style="font-size:12px;margin-top:5px;">Quit within 2 weeks</p></div>
+    <div class="card hov rvs d4" style="text-align:center;padding:22px;"><div style="font-family:'DM Serif Display',serif;font-size:38px;color:var(--sage);">89%</div><p style="font-size:12px;margin-top:5px;">Want personalisation</p></div>
+  </div>
+  <!-- Problem statement -->
+  <div class="cardd rv" style="margin-top:28px;padding:32px;">
+    <div style="font-size:10px;color:rgba(255,255,255,.4);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;">Problem statement</div>
+    <p style="font-family:'DM Serif Display',serif;font-size:22px;color:#fff;line-height:1.55;max-width:700px;">"How might we design a self-care app that feels like a compassionate friend — one that meets people where they are, removes friction from daily wellness, and makes them want to come back tomorrow?"</p>
+  </div>
+</div>
+</section>
+
+<!-- ═══ USER PERSONAS ═══ -->
+<div class="div rv"></div>
+<section id="personas">
+<div class="wrap sec">
+  <div class="rv"><div class="overline">03 — User Personas</div></div>
+  <div class="rv d1"><div class="sh">Who we're designing for</div></div>
+  <div class="rv d2"><p class="ssub">Nine research-backed personas across different life stages, stress triggers, and wellness goals.</p></div>
+  <div class="pgrid">
+
+    <div class="pcard rvs d1">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:13px;"><div style="width:48px;height:48px;border-radius:16px;background:#D4EBE0;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🧘</div><div><div style="font-weight:600;font-size:15px;color:var(--deep);">Priya, 28</div><p style="font-size:11px;color:var(--muted);">UX Designer · Bengaluru</p></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;">
+        <div style="display:flex;gap:7px;"><span style="color:var(--sage);font-size:13px;">✦</span><p><strong>Goal:</strong> 10-min morning mindfulness routine</p></div>
+        <div style="display:flex;gap:7px;"><span style="color:var(--accent);font-size:13px;">✦</span><p><strong>Pain:</strong> Apps feel clinical, not nurturing</p></div>
+        <div style="display:flex;gap:7px;"><span style="color:var(--lav);font-size:13px;">✦</span><p><strong>Needs:</strong> Gentle reminders, mood tracking</p></div>
+      </div>
+      <div style="margin-top:11px;"><span class="tag tm" style="font-size:10px;">Anxiety</span><span class="tag tsk" style="font-size:10px;">Meditation</span></div>
+    </div>
+
+    <div class="pcard rvs d2">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:13px;"><div style="width:48px;height:48px;border-radius:16px;background:#EDE0D4;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">📖</div><div><div style="font-weight:600;font-size:15px;color:var(--deep);">Arjun, 34</div><p style="font-size:11px;color:var(--muted);">Software Engineer · Chennai</p></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;">
+        <div style="display:flex;gap:7px;"><span style="color:var(--sage);font-size:13px;">✦</span><p><strong>Goal:</strong> Manage work stress, improve sleep</p></div>
+        <div style="display:flex;gap:7px;"><span style="color:var(--accent);font-size:13px;">✦</span><p><strong>Pain:</strong> Feels guilty skipping sessions</p></div>
+        <div style="display:flex;gap:7px;"><span style="color:var(--lav);font-size:13px;">✦</span><p><strong>Needs:</strong> Sleep stories, no guilt trips</p></div>
+      </div>
+      <div style="margin-top:11px;"><span class="tag tw" style="font-size:10px;">Sleep</span><span class="tag tm" style="font-size:10px;">Stress</span></div>
+    </div>
+
+    <div class="pcard rvs d3">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:13px;"><div style="width:48px;height:48px;border-radius:16px;background:#D4EBE0;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🏃</div><div><div style="font-weight:600;font-size:15px;color:var(--deep);">Kavya, 26</div><p style="font-size:11px;color:var(--muted);">Fitness Trainer · Mumbai</p></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;">
+        <div style="display:flex;gap:7px;"><span style="color:var(--sage);font-size:13px;">✦</span><p><strong>Goal:</strong> Track workouts, nutrition &amp; mood</p></div>
+        <div style="display:flex;gap:7px;"><span style="color:var(--accent);font-size:13px;">✦</span><p><strong>Pain:</strong> Uses 4 apps; wants one hub</p></div>
+        <div style="display:flex;gap:7px;"><span style="color:var(--lav);font-size:13px;">✦</span><p><strong>Needs:</strong> Tracker dashboards, challenges</p></div>
+      </div>
+      <div style="margin-top:11px;"><span class="tag tm" style="font-size:10px;">Fitness</span><span class="tag tsk" style="font-size:10px;">Community</span></div>
+    </div>
+
+    <div class="pcard rvs d1">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:13px;"><div style="width:48px;height:48px;border-radius:16px;background:#EAE6F5;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">👩‍⚕️</div><div><div style="font-weight:600;font-size:15px;color:var(--deep);">Rekha, 42</div><p style="font-size:11px;color:var(--muted);">Home-maker · Coimbatore</p></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;">
+        <div style="display:flex;gap:7px;"><span style="color:var(--sage);font-size:13px;">✦</span><p><strong>Goal:</strong> Consult nutritionist, manage stress</p></div>
+        <div style="display:flex;gap:7px;"><span style="color:var(--accent);font-size:13px;">✦</span><p><strong>Pain:</strong> Stigma around therapy access</p></div>
+        <div style="display:flex;gap:7px;"><span style="color:var(--lav);font-size:13px;">✦</span><p><strong>Needs:</strong> Affordable consult booking</p></div>
+      </div>
+      <div style="margin-top:11px;"><span class="tag tl" style="font-size:10px;">Consult</span><span class="tag tw" style="font-size:10px;">Nutrition</span></div>
+    </div>
+
+    <div class="pcard rvs d2">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:13px;"><div style="width:48px;height:48px;border-radius:16px;background:#D0E8F2;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🎓</div><div><div style="font-weight:600;font-size:15px;color:var(--deep);">Meera, 22</div><p style="font-size:11px;color:var(--muted);">College Student · Hyderabad</p></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;">
+        <div style="display:flex;gap:7px;"><span style="color:var(--sage);font-size:13px;">✦</span><p><strong>Goal:</strong> Manage exam anxiety, sleep better</p></div>
+        <div style="display:flex;gap:7px;"><span style="color:var(--accent);font-size:13px;">✦</span><p><strong>Pain:</strong> Doom-scrolls at night instead</p></div>
+        <div style="display:flex;gap:7px;"><span style="color:var(--lav);font-size:13px;">✦</span><p><strong>Needs:</strong> Sleep stories, breathwork</p></div>
+      </div>
+      <div style="margin-top:11px;"><span class="tag tsk" style="font-size:10px;">Sleep</span><span class="tag tm" style="font-size:10px;">Anxiety</span></div>
+    </div>
+
+    <div class="pcard rvs d3">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:13px;"><div style="width:48px;height:48px;border-radius:16px;background:#EDE0D4;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">💼</div><div><div style="font-weight:600;font-size:15px;color:var(--deep);">Rahul, 38</div><p style="font-size:11px;color:var(--muted);">Product Manager · Pune</p></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;">
+        <div style="display:flex;gap:7px;"><span style="color:var(--sage);font-size:13px;">✦</span><p><strong>Goal:</strong> Reduce burnout, stay consistent</p></div>
+        <div style="display:flex;gap:7px;"><span style="color:var(--accent);font-size:13px;">✦</span><p><strong>Pain:</strong> No accountability when schedule hectic</p></div>
+        <div style="display:flex;gap:7px;"><span style="color:var(--lav);font-size:13px;">✦</span><p><strong>Needs:</strong> Smart nudges, streaks</p></div>
+      </div>
+      <div style="margin-top:11px;"><span class="tag tw" style="font-size:10px;">Burnout</span><span class="tag tm" style="font-size:10px;">Streaks</span></div>
+    </div>
+
+    <div class="pcard rvs d4">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:13px;"><div style="width:48px;height:48px;border-radius:16px;background:#D4EBE0;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🌸</div><div><div style="font-weight:600;font-size:15px;color:var(--deep);">Divya, 31</div><p style="font-size:11px;color:var(--muted);">New Mother · Delhi</p></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;">
+        <div style="display:flex;gap:7px;"><span style="color:var(--sage);font-size:13px;">✦</span><p><strong>Goal:</strong> Postpartum mood care, me-time</p></div>
+        <div style="display:flex;gap:7px;"><span style="color:var(--accent);font-size:13px;">✦</span><p><strong>Pain:</strong> Only 5-10 free minutes a day</p></div>
+        <div style="display:flex;gap:7px;"><span style="color:var(--lav);font-size:13px;">✦</span><p><strong>Needs:</strong> Community circles, quick meditations</p></div>
+      </div>
+      <div style="margin-top:11px;"><span class="tag tl" style="font-size:10px;">Community</span><span class="tag tm" style="font-size:10px;">Meditation</span></div>
+    </div>
+
+    <div class="pcard rvs d5">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:13px;"><div style="width:48px;height:48px;border-radius:16px;background:#EDE0D4;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">👨‍🍳</div><div><div style="font-weight:600;font-size:15px;color:var(--deep);">Vikram, 45</div><p style="font-size:11px;color:var(--muted);">Chef · Kochi</p></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;">
+        <div style="display:flex;gap:7px;"><span style="color:var(--sage);font-size:13px;">✦</span><p><strong>Goal:</strong> Better diet, manage blood pressure</p></div>
+        <div style="display:flex;gap:7px;"><span style="color:var(--accent);font-size:13px;">✦</span><p><strong>Pain:</strong> Irregular hours, skips meals</p></div>
+        <div style="display:flex;gap:7px;"><span style="color:var(--lav);font-size:13px;">✦</span><p><strong>Needs:</strong> Nutritionist consult, meal reminders</p></div>
+      </div>
+      <div style="margin-top:11px;"><span class="tag tw" style="font-size:10px;">Nutrition</span><span class="tag tsk" style="font-size:10px;">Sleep</span></div>
+    </div>
+
+    <div class="pcard rvs d6">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:13px;"><div style="width:48px;height:48px;border-radius:16px;background:#EAE6F5;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🧑‍🎨</div><div><div style="font-weight:600;font-size:15px;color:var(--deep);">Sneha, 29</div><p style="font-size:11px;color:var(--muted);">Graphic Designer · Ahmedabad</p></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;">
+        <div style="display:flex;gap:7px;"><span style="color:var(--sage);font-size:13px;">✦</span><p><strong>Goal:</strong> Overcome creative blocks, social anxiety</p></div>
+        <div style="display:flex;gap:7px;"><span style="color:var(--accent);font-size:13px;">✦</span><p><strong>Pain:</strong> Therapy too expensive / inaccessible</p></div>
+        <div style="display:flex;gap:7px;"><span style="color:var(--lav);font-size:13px;">✦</span><p><strong>Needs:</strong> Journaling prompts, peer community</p></div>
+      </div>
+      <div style="margin-top:11px;"><span class="tag tl" style="font-size:10px;">Journaling</span><span class="tag tsk" style="font-size:10px;">Community</span></div>
+    </div>
+
+  </div>
+</div>
+</section>
+
+<!-- ═══ IDEATION ═══ -->
+<div class="div rv"></div>
+<section id="ideation">
+<div class="wrap sec">
+  <div class="rv"><div class="overline">04 — Ideation Phase</div></div>
+  <div class="rv d1"><div class="sh">From insights to ideas</div></div>
+  <div class="rv d2"><p class="ssub">We used HMW (How Might We) questions and structured brainstorming to explore the solution space before committing to any direction.</p></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-bottom:32px;">
+    <div>
+      <div style="font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--deep);margin-bottom:14px;">HMW Questions</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="padding:15px 16px;border-left:3px solid var(--sage);background:#fff;border-radius:0 12px 12px 0;font-style:italic;color:var(--deep);font-size:13px;" class="rv d1">"How might we make self-care feel like a 2-minute habit instead of a 30-minute commitment?"</div>
+        <div style="padding:15px 16px;border-left:3px solid var(--accent);background:#fff;border-radius:0 12px 12px 0;font-style:italic;color:var(--deep);font-size:13px;" class="rv d2">"How might we deliver personalised content without overwhelming the user with choices?"</div>
+        <div style="padding:15px 16px;border-left:3px solid var(--lav);background:#fff;border-radius:0 12px 12px 0;font-style:italic;color:var(--deep);font-size:13px;" class="rv d3">"How might we make skipping a day feel okay — while still encouraging return?"</div>
+        <div style="padding:15px 16px;border-left:3px solid var(--sky);background:#fff;border-radius:0 12px 12px 0;font-style:italic;color:var(--deep);font-size:13px;" class="rv d4">"How might we connect people to professional support without the stigma of 'therapy'?"</div>
+        <div style="padding:15px 16px;border-left:3px solid var(--gold);background:#fff;border-radius:0 12px 12px 0;font-style:italic;color:var(--deep);font-size:13px;" class="rv d5">"How might we make progress visible without gamifying mental health?"</div>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--deep);margin-bottom:14px;">Core idea decisions</div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="cardc rv d1" style="border-left:4px solid var(--sage);border-radius:0 16px 16px 0;padding:18px;"><div style="font-weight:600;color:var(--deep);margin-bottom:5px;font-size:14px;">Daily mood check-in → AI plan</div><p style="font-size:13px;line-height:1.6;">A 5-second mood capture each morning feeds the AI engine to recommend the right type and length of session for how the user feels right now.</p></div>
+        <div class="cardc rv d2" style="border-left:4px solid var(--accent);border-radius:0 16px 16px 0;padding:18px;"><div style="font-weight:600;color:var(--deep);margin-bottom:5px;font-size:14px;">Streak design without shame</div><p style="font-size:13px;line-height:1.6;">Streaks break gracefully — a "recovery day" feature lets users restart without losing all progress. Celebrate showing up, not perfection.</p></div>
+        <div class="cardc rv d3" style="border-left:4px solid var(--lav);border-radius:0 16px 16px 0;padding:18px;"><div style="font-weight:600;color:var(--deep);margin-bottom:5px;font-size:14px;">In-app consult as trust bridge</div><p style="font-size:13px;line-height:1.6;">Framing professional help as "a conversation with an expert" removes the clinical barrier. Affordable, accessible, and destigmatised.</p></div>
+        <div class="cardc rv d4" style="border-left:4px solid var(--sky);border-radius:0 16px 16px 0;padding:18px;"><div style="font-weight:600;color:var(--deep);margin-bottom:5px;font-size:14px;">Community as accountability</div><p style="font-size:13px;line-height:1.6;">Opt-in circles and challenges create social proof and gentle peer accountability without pressure. Users who join circles show 2× retention.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ═══ SITEMAP ═══ -->
+<div class="div rv"></div>
+<section id="sitemap">
+<div class="wrap sec">
+  <div class="rv"><div class="overline">05 — Information Architecture</div></div>
+  <div class="rv d1"><div class="sh">Site map</div></div>
+  <div class="rv d2"><p class="ssub">All content and features structured across the app's navigation.</p></div>
+
+  <div class="rv" style="background:#fff;border-radius:24px;padding:36px;border:1px solid var(--warm);overflow-x:auto;">
+  <div style="min-width:840px;">
+    <!-- Root node -->
+    <div style="display:flex;justify-content:center;margin-bottom:6px;">
+      <div style="background:var(--deep);color:var(--mint);border-radius:14px;padding:11px 26px;font-size:14px;font-weight:600;font-family:'DM Serif Display',serif;">🌿 Heal Wellness App</div>
+    </div>
+    <!-- Trunk line -->
+    <div style="display:flex;justify-content:center;margin-bottom:0;"><div style="width:1.5px;height:18px;background:var(--warm);"></div></div>
+    <!-- Horizontal connector -->
+    <div style="position:relative;height:2px;background:var(--warm);margin:0 3% 0 3%;"></div>
+    <!-- Branch lines -->
+    <div style="display:flex;justify-content:space-between;padding:0 3%;margin-bottom:4px;">
+      <div style="width:1.5px;height:16px;background:var(--warm);"></div><div style="width:1.5px;height:16px;background:var(--warm);"></div>
+      <div style="width:1.5px;height:16px;background:var(--warm);"></div><div style="width:1.5px;height:16px;background:var(--warm);"></div>
+      <div style="width:1.5px;height:16px;background:var(--warm);"></div><div style="width:1.5px;height:16px;background:var(--warm);"></div>
+      <div style="width:1.5px;height:16px;background:var(--warm);"></div><div style="width:1.5px;height:16px;background:var(--warm);"></div>
+      <div style="width:1.5px;height:16px;background:var(--warm);"></div>
+    </div>
+    <!-- Category row -->
+    <div style="display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin-bottom:8px;">
+      <div style="background:var(--sage);color:#fff;border-radius:9px;padding:8px 4px;font-size:10px;font-weight:600;text-align:center;">Home</div>
+      <div style="background:var(--sage);color:#fff;border-radius:9px;padding:8px 4px;font-size:10px;font-weight:600;text-align:center;">Onboarding</div>
+      <div style="background:var(--sage);color:#fff;border-radius:9px;padding:8px 4px;font-size:10px;font-weight:600;text-align:center;">Explore</div>
+      <div style="background:var(--sage);color:#fff;border-radius:9px;padding:8px 4px;font-size:10px;font-weight:600;text-align:center;">Community</div>
+      <div style="background:var(--sage);color:#fff;border-radius:9px;padding:8px 4px;font-size:10px;font-weight:600;text-align:center;">Trackers</div>
+      <div style="background:var(--sage);color:#fff;border-radius:9px;padding:8px 4px;font-size:10px;font-weight:600;text-align:center;">Profile</div>
+      <div style="background:var(--sage);color:#fff;border-radius:9px;padding:8px 4px;font-size:10px;font-weight:600;text-align:center;">Auth</div>
+      <div style="background:var(--sage);color:#fff;border-radius:9px;padding:8px 4px;font-size:10px;font-weight:600;text-align:center;">Help</div>
+      <div style="background:var(--sage);color:#fff;border-radius:9px;padding:8px 4px;font-size:10px;font-weight:600;text-align:center;">Legal</div>
+    </div>
+    <!-- Leaves -->
+    <div style="display:grid;grid-template-columns:repeat(9,1fr);gap:6px;">
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Dashboard</div>
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Daily Check-in</div>
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">AI Pers. Plan</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Set Goal</div>
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Select Focus</div>
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Intro Tips</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Browse Sessions</div>
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Search</div>
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Play Session</div>
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Consult Experts</div>
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Book Session</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Feed</div>
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Circles/Groups</div>
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Challenges</div>
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Post &amp; React</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Mood Tracker</div>
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Sleep Tracker</div>
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Workout Tracker</div>
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Wellness Snapshot</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Personal Info</div>
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">My Consultations</div>
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Settings</div>
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Notifications</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Sign Up</div>
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Login</div>
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Verify &amp; Reset</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">FAQ</div>
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Contact Support</div>
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Safety &amp; Privacy</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Terms &amp; Conditions</div>
+        <div style="background:var(--cream);border-radius:7px;padding:5px 5px;font-size:9px;text-align:center;color:var(--deep);border:1px solid var(--warm);">Privacy Policy</div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+</section>
+
+<!-- ═══ USER FLOW ═══ -->
+<div class="div rv"></div>
+<section id="userflow">
+<div class="wrap sec">
+  <div class="rv"><div class="overline">06 — User Flow</div></div>
+  <div class="rv d1"><div class="sh">Core journey map</div></div>
+  <div class="rv d2"><p class="ssub">End-to-end flow from app launch through all feature paths.</p></div>
+
+  <div class="rv" style="background:#fff;border-radius:24px;padding:32px 28px;border:1px solid var(--warm);overflow-x:auto;">
+  <div style="min-width:740px;display:flex;flex-direction:column;gap:0;">
+
+    <!-- Row 1: Launch + decision -->
+    <div style="display:flex;justify-content:center;margin-bottom:8px;">
+      <div style="background:#D4EBE0;color:var(--deep);border-radius:20px;padding:9px 22px;font-size:12px;font-weight:600;border:1.5px solid var(--sage);">🌱 App Launch</div>
+    </div>
+    <div style="display:flex;justify-content:center;"><div style="width:1.5px;height:16px;background:var(--warm);"></div></div>
+    <div style="display:flex;justify-content:center;margin-bottom:4px;">
+      <div style="background:#FDE8E1;color:var(--accent);border:1.5px solid var(--accent);border-radius:10px;padding:8px 18px;font-size:11px;font-weight:600;">Existing User?</div>
+    </div>
+
+    <!-- Two branches -->
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:0;margin-bottom:8px;align-items:start;">
+      <!-- Left: No / Sign Up -->
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding-right:16px;">
+        <div style="display:flex;align-items:center;gap:4px;justify-content:flex-end;"><span style="font-size:10px;color:var(--muted);">No</span><div style="width:50px;height:1.5px;background:var(--warm);"></div></div>
+        <div style="background:var(--cream);color:var(--deep);border:1px solid var(--warm);border-radius:9px;padding:7px 14px;font-size:11px;text-align:center;">Sign Up (Details)</div>
+        <div style="width:1.5px;height:12px;background:var(--warm);margin-right:20px;"></div>
+        <div style="background:var(--cream);color:var(--deep);border:1px solid var(--warm);border-radius:9px;padding:7px 14px;font-size:11px;text-align:center;">Verify Account</div>
+        <div style="width:1.5px;height:12px;background:var(--warm);margin-right:20px;"></div>
+        <div style="background:#FDE8E1;color:var(--accent);border:1.5px solid var(--accent);border-radius:9px;padding:7px 14px;font-size:11px;font-weight:600;text-align:center;">New User Flow?</div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><span style="font-size:9px;color:var(--muted);">Yes</span><div style="background:var(--cream);border:1px solid var(--warm);border-radius:9px;padding:6px 12px;font-size:10px;color:var(--deep);">Set Goals &amp; Focus</div></div>
+        </div>
+      </div>
+      <!-- Center: divider -->
+      <div style="width:1.5px;background:var(--warm);min-height:160px;"></div>
+      <!-- Right: Yes / Login -->
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding-left:16px;">
+        <div style="display:flex;align-items:center;gap:4px;"><div style="width:50px;height:1.5px;background:var(--warm);"></div><span style="font-size:10px;color:var(--muted);">Yes</span></div>
+        <div style="background:var(--cream);color:var(--deep);border:1px solid var(--warm);border-radius:9px;padding:7px 14px;font-size:11px;">Login (Credentials)</div>
+        <div style="width:1.5px;height:12px;background:var(--warm);margin-left:20px;"></div>
+        <div style="background:var(--cream);color:var(--deep);border:1px solid var(--warm);border-radius:9px;padding:7px 14px;font-size:11px;">Auth Error / Support</div>
+        <div style="width:1.5px;height:12px;background:var(--warm);margin-left:20px;"></div>
+        <div style="display:flex;gap:10px;"><div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><span style="font-size:9px;color:var(--muted);">Forgot Pwd</span><div style="background:var(--cream);border:1px solid var(--warm);border-radius:9px;padding:6px 12px;font-size:10px;color:var(--deep);">Reset Password</div></div></div>
+      </div>
+    </div>
+
+    <!-- Home Dashboard (center) -->
+    <div style="display:flex;justify-content:center;margin:10px 0 8px;"><div style="width:1.5px;height:16px;background:var(--warm);"></div></div>
+    <div style="display:flex;justify-content:center;margin-bottom:16px;">
+      <div style="background:var(--deep);color:var(--mint);border-radius:12px;padding:11px 28px;font-size:13px;font-weight:600;">🏠 Home Dashboard</div>
+    </div>
+
+    <!-- 4-tab branches -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;">
+      <!-- Community -->
+      <div style="background:var(--cream);border-radius:14px;padding:14px;border:1px solid var(--warm);">
+        <div style="font-size:10px;font-weight:600;color:var(--sage);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Community Tab</div>
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          <div style="background:#fff;border-radius:8px;padding:5px 9px;font-size:10px;color:var(--deep);border:1px solid var(--warm);">→ Community Hub</div>
+          <div style="background:#fff;border-radius:8px;padding:5px 9px;font-size:10px;color:var(--deep);border:1px solid var(--warm);">→ Join &amp; Interact</div>
+          <div style="background:#fff;border-radius:8px;padding:5px 9px;font-size:10px;color:var(--deep);border:1px solid var(--warm);">→ Challenges</div>
+          <div style="background:#fff;border-radius:8px;padding:5px 9px;font-size:10px;color:var(--deep);border:1px solid var(--warm);">→ Log Challenge</div>
+        </div>
+      </div>
+      <!-- Trackers -->
+      <div style="background:var(--cream);border-radius:14px;padding:14px;border:1px solid var(--warm);">
+        <div style="font-size:10px;font-weight:600;color:var(--sage);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Trackers Tab</div>
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          <div style="background:#fff;border-radius:8px;padding:5px 9px;font-size:10px;color:var(--deep);border:1px solid var(--warm);">→ Trackers Overview</div>
+          <div style="background:#fff;border-radius:8px;padding:5px 9px;font-size:10px;color:var(--deep);border:1px solid var(--warm);">→ Log Mood/Sleep/Workout</div>
+          <div style="background:#fff;border-radius:8px;padding:5px 9px;font-size:10px;color:var(--deep);border:1px solid var(--warm);">→ View Reports &amp; Insights</div>
+          <div style="background:#fff;border-radius:8px;padding:5px 9px;font-size:10px;color:var(--deep);border:1px solid var(--warm);">→ Log Activity</div>
+        </div>
+      </div>
+      <!-- Explore -->
+      <div style="background:var(--cream);border-radius:14px;padding:14px;border:1px solid var(--warm);">
+        <div style="font-size:10px;font-weight:600;color:var(--sage);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Explore Tab</div>
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          <div style="background:#fff;border-radius:8px;padding:5px 9px;font-size:10px;color:var(--deep);border:1px solid var(--warm);">→ Daily Check-in</div>
+          <div style="background:#fff;border-radius:8px;padding:5px 9px;font-size:10px;color:var(--deep);border:1px solid var(--warm);">→ AI Plan / Session Rec.</div>
+          <div style="background:#fff;border-radius:8px;padding:5px 9px;font-size:10px;color:var(--deep);border:1px solid var(--warm);">→ Explore Browse/Search</div>
+          <div style="background:#fff;border-radius:8px;padding:5px 9px;font-size:10px;color:var(--deep);border:1px solid var(--warm);">→ Play Session</div>
+          <div style="background:#fff;border-radius:8px;padding:5px 9px;font-size:10px;color:var(--deep);border:1px solid var(--warm);">→ Book Consult</div>
+          <div style="background:#fff;border-radius:8px;padding:5px 9px;font-size:10px;color:var(--deep);border:1px solid var(--warm);">→ Support Content</div>
+        </div>
+      </div>
+      <!-- Profile -->
+      <div style="background:var(--cream);border-radius:14px;padding:14px;border:1px solid var(--warm);">
+        <div style="font-size:10px;font-weight:600;color:var(--sage);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Profile Tab</div>
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          <div style="background:#fff;border-radius:8px;padding:5px 9px;font-size:10px;color:var(--deep);border:1px solid var(--warm);">→ Profile &amp; Settings</div>
+          <div style="background:#fff;border-radius:8px;padding:5px 9px;font-size:10px;color:var(--deep);border:1px solid var(--warm);">→ My Consultations</div>
+          <div style="background:#fff;border-radius:8px;padding:5px 9px;font-size:10px;color:var(--deep);border:1px solid var(--warm);">→ Review/Book Again</div>
+          <div style="background:#fff;border-radius:8px;padding:5px 9px;font-size:10px;color:var(--deep);border:1px solid var(--warm);">→ Update Profile</div>
+          <div style="background:#fff;border-radius:8px;padding:5px 9px;font-size:10px;color:var(--deep);border:1px solid var(--warm);">→ Logout</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Session complete -->
+    <div style="display:flex;justify-content:center;margin-top:18px;">
+      <div style="background:#D4EBE0;color:var(--deep);border-radius:20px;padding:10px 28px;font-size:12px;font-weight:600;border:1.5px solid var(--sage);">✓ Session Complete</div>
+    </div>
+
+  </div>
+  </div>
+</div>
+</section>
+
+<!-- ═══ DESIGN SYSTEM ═══ -->
+<div class="div rv"></div>
+<section id="design">
+<div class="wrap sec">
+  <div class="rv"><div class="overline">07 — Design System</div></div>
+  <div class="rv d1"><div class="sh">Colours, type &amp; components</div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;">
+    <div class="rvl">
+      <div style="font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--deep);margin-bottom:14px;">Colour palette</div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
+        <div style="text-align:center;"><div style="width:50px;height:50px;border-radius:13px;background:#2D5A40;"></div><p style="font-size:10px;color:var(--muted);margin-top:5px;">Forest</p></div>
+        <div style="text-align:center;"><div style="width:50px;height:50px;border-radius:13px;background:#A8D5BA;"></div><p style="font-size:10px;color:var(--muted);margin-top:5px;">Mint</p></div>
+        <div style="text-align:center;"><div style="width:50px;height:50px;border-radius:13px;background:#F7F3EE;border:1px solid var(--warm);"></div><p style="font-size:10px;color:var(--muted);margin-top:5px;">Cream</p></div>
+        <div style="text-align:center;"><div style="width:50px;height:50px;border-radius:13px;background:#E8DDD0;"></div><p style="font-size:10px;color:var(--muted);margin-top:5px;">Warm</p></div>
+        <div style="text-align:center;"><div style="width:50px;height:50px;border-radius:13px;background:#E07A5F;"></div><p style="font-size:10px;color:var(--muted);margin-top:5px;">Terracotta</p></div>
+        <div style="text-align:center;"><div style="width:50px;height:50px;border-radius:13px;background:#9B8EC4;"></div><p style="font-size:10px;color:var(--muted);margin-top:5px;">Lavender</p></div>
+        <div style="text-align:center;"><div style="width:50px;height:50px;border-radius:13px;background:#7BBCD6;"></div><p style="font-size:10px;color:var(--muted);margin-top:5px;">Sky</p></div>
+        <div style="text-align:center;"><div style="width:50px;height:50px;border-radius:13px;background:#C9A84C;"></div><p style="font-size:10px;color:var(--muted);margin-top:5px;">Gold</p></div>
+      </div>
+      <div style="font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--deep);margin-bottom:12px;">UI Components</div>
+      <div style="display:flex;flex-wrap:wrap;gap:9px;align-items:center;">
+        <div style="background:var(--deep);color:var(--mint);padding:9px 18px;border-radius:12px;font-size:12px;font-weight:600;">Primary button</div>
+        <div style="border:1.5px solid var(--deep);color:var(--deep);padding:9px 18px;border-radius:12px;font-size:12px;font-weight:600;">Secondary</div>
+        <div style="background:var(--mint);color:var(--deep);padding:5px 14px;border-radius:18px;font-size:11px;font-weight:600;">Tag pill</div>
+        <div style="background:var(--cream);border-radius:11px;padding:9px 13px;font-size:12px;color:var(--deep);border:1px solid var(--warm);">Input field</div>
+      </div>
+    </div>
+    <div class="rvr">
+      <div style="font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--deep);margin-bottom:12px;">Typography</div>
+      <div style="border-top:1px solid var(--warm);">
+        <div style="display:flex;align-items:baseline;gap:16px;padding:14px 0;border-bottom:1px solid var(--warm);"><span style="font-family:'DM Serif Display',serif;font-size:26px;color:var(--deep);">Aa</span><div><div style="font-weight:600;font-size:13px;color:var(--deep);">DM Serif Display</div><p style="font-size:11px;">Headings &amp; hero text</p></div></div>
+        <div style="display:flex;align-items:baseline;gap:16px;padding:14px 0;border-bottom:1px solid var(--warm);"><span style="font-size:22px;color:var(--deep);font-weight:400;">Aa</span><div><div style="font-weight:600;font-size:13px;color:var(--deep);">DM Sans Regular</div><p style="font-size:11px;">Body &amp; UI labels</p></div></div>
+        <div style="display:flex;align-items:baseline;gap:16px;padding:14px 0;"><span style="font-size:22px;color:var(--deep);font-weight:600;">Aa</span><div><div style="font-weight:600;font-size:13px;color:var(--deep);">DM Sans Medium</div><p style="font-size:11px;">CTAs &amp; captions</p></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ═══ MOBILE UI SCREENS ═══ -->
+<div class="div"></div>
+<section id="screens">
+<div style="padding:96px 0 0;">
+  <div class="wrap">
+    <div class="rv"><div class="overline">08 — Mobile UI Screens</div></div>
+    <div class="rv d1"><div class="sh">iPhone 16 Pro Max · All screens</div></div>
+    <div class="rv d2"><p class="ssub">Every screen precisely fitted to the 204 × 456 px canvas — zero overflow, zero clipping.</p></div>
+  </div>
+
+  <!-- Group label: Auth -->
+  <div style="font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--muted);padding:0 80px;margin-bottom:18px;display:flex;align-items:center;gap:14px;" class="rv">Auth screens<div style="flex:1;height:1px;background:var(--warm);"></div></div>
+  <div class="screens-scroll">
+
+    <!-- LOGIN -->
+    <div class="scol rv d1">
+    <div class="iphf">
+      <div class="scf" style="background:#1A3D2A;">
+        <div class="sbf" style="color:rgba(255,255,255,.55);padding-top:16px;"><span style="font-size:11px;font-weight:700;color:#fff;">9:41</span></div>
+        <div style="flex:1;display:flex;flex-direction:column;padding:13px 15px;overflow:hidden;">
+          <div style="text-align:center;margin-bottom:16px;flex-shrink:0;">
+            <div style="width:48px;height:48px;background:var(--mint);border-radius:16px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3C8.5 3 5 6 5 10c0 5.5 7 13 7 13s7-7.5 7-13c0-4-3.5-7-7-7z" fill="#2D5A40"/><circle cx="12" cy="10" r="2.5" fill="#F7F3EE"/></svg></div>
+            <div style="font-family:'DM Serif Display',serif;font-size:22px;color:#fff;">Heal</div>
+            <p style="font-size:10px;color:rgba(255,255,255,.42);margin-top:3px;">Welcome back</p>
+          </div>
+          <div style="margin-bottom:9px;flex-shrink:0;"><div style="font-size:8px;font-weight:600;color:rgba(255,255,255,.5);margin-bottom:3px;letter-spacing:.5px;">EMAIL</div><div style="background:rgba(255,255,255,.1);border-radius:10px;height:34px;display:flex;align-items:center;padding:0 10px;border:1px solid rgba(255,255,255,.16);"><span style="font-size:10px;color:rgba(255,255,255,.55);"><a href="mailto:priya@email.com">priya@email.com</a></span></div></div>
+          <div style="margin-bottom:14px;flex-shrink:0;"><div style="font-size:8px;font-weight:600;color:rgba(255,255,255,.5);margin-bottom:3px;letter-spacing:.5px;">PASSWORD</div><div style="background:rgba(255,255,255,.1);border-radius:10px;height:34px;display:flex;align-items:center;padding:0 10px;border:1.5px solid var(--mint);justify-content:space-between;"><span style="font-size:10px;color:rgba(255,255,255,.4);">••••••••</span><span style="font-size:9px;color:var(--mint);">Show</span></div><div style="text-align:right;margin-top:4px;"><span style="font-size:9px;color:var(--mint);">Forgot password?</span></div></div>
+          <div style="height:36px;background:var(--mint);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:11px;flex-shrink:0;"><span style="font-size:11px;font-weight:600;color:var(--deep);">Log in</span></div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-shrink:0;"><div style="flex:1;height:1px;background:rgba(255,255,255,.12);"></div><span style="font-size:9px;color:rgba(255,255,255,.3);">or</span><div style="flex:1;height:1px;background:rgba(255,255,255,.12);"></div></div>
+          <div style="height:34px;background:rgba(255,255,255,.09);border-radius:11px;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid rgba(255,255,255,.15);flex-shrink:0;margin-bottom:14px;"><span style="font-size:10px;font-weight:600;color:rgba(255,255,255,.72);">Continue with Google</span></div>
+          <div style="text-align:center;flex-shrink:0;"><span style="font-size:9px;color:rgba(255,255,255,.38);">No account? </span><span style="font-size:9px;color:var(--mint);font-weight:600;">Sign up</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="slbl">Login</div>
+    </div>
+
+    <!-- SIGN UP -->
+    <div class="scol rv d2">
+    <div class="iphf">
+      <div class="scf" style="background:var(--cream);">
+        <div class="sbf" style="color:var(--deep);"><span style="font-size:11px;font-weight:700;">9:41</span></div>
+        <div style="flex:1;display:flex;flex-direction:column;padding:10px 15px 12px;overflow:hidden;">
+          <div style="margin-bottom:12px;flex-shrink:0;"><div style="font-family:'DM Serif Display',serif;font-size:19px;color:var(--deep);line-height:1.1;">Create account</div><p style="font-size:9px;color:var(--muted);margin-top:3px;">Start your healing journey</p></div>
+          <div style="margin-bottom:8px;flex-shrink:0;"><div style="font-size:8px;font-weight:600;color:var(--deep);margin-bottom:3px;letter-spacing:.5px;">FULL NAME</div><div style="background:#fff;border-radius:10px;height:34px;display:flex;align-items:center;padding:0 10px;border:1.5px solid var(--sage);"><span style="font-size:10px;color:var(--deep);">Priya Sharma</span></div></div>
+          <div style="margin-bottom:8px;flex-shrink:0;"><div style="font-size:8px;font-weight:600;color:var(--deep);margin-bottom:3px;letter-spacing:.5px;">EMAIL</div><div style="background:#fff;border-radius:10px;height:34px;display:flex;align-items:center;padding:0 10px;border:1px solid var(--warm);"><span style="font-size:10px;color:var(--muted);">Enter your email</span></div></div>
+          <div style="margin-bottom:7px;flex-shrink:0;"><div style="font-size:8px;font-weight:600;color:var(--deep);margin-bottom:3px;letter-spacing:.5px;">PASSWORD</div><div style="background:#fff;border-radius:10px;height:34px;display:flex;align-items:center;padding:0 10px;border:1px solid var(--warm);justify-content:space-between;"><span style="font-size:10px;color:var(--muted);">Create a password</span><span style="font-size:9px;color:var(--muted);">Show</span></div></div>
+          <div style="margin-bottom:12px;flex-shrink:0;"><div style="display:flex;gap:3px;margin-bottom:2px;"><div style="flex:1;height:3px;border-radius:2px;background:var(--sage);"></div><div style="flex:1;height:3px;border-radius:2px;background:var(--sage);"></div><div style="flex:1;height:3px;border-radius:2px;background:var(--warm);"></div><div style="flex:1;height:3px;border-radius:2px;background:var(--warm);"></div></div><span style="font-size:8px;color:var(--sage);font-weight:600;">Medium strength</span></div>
+          <div style="display:flex;align-items:flex-start;gap:7px;margin-bottom:12px;flex-shrink:0;"><div style="width:13px;height:13px;border-radius:4px;background:var(--deep);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2"><polyline points="2 6 5 9 10 3"/></svg></div><p style="font-size:9px;color:var(--muted);line-height:1.4;">I agree to Heal's <span style="color:var(--deep);font-weight:600;">Terms</span> and <span style="color:var(--deep);font-weight:600;">Privacy Policy</span></p></div>
+          <div style="height:36px;background:var(--deep);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;flex-shrink:0;"><span style="font-size:11px;font-weight:600;color:var(--mint);">Create account</span></div>
+          <div style="text-align:center;flex-shrink:0;"><span style="font-size:9px;color:var(--muted);">Have account? </span><span style="font-size:9px;color:var(--deep);font-weight:600;">Log in</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="slbl">Sign up</div>
+    </div>
+
+  </div><!-- /auth scroll -->
+
+  <!-- Group label: Onboarding -->
+  <div style="font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--muted);padding:32px 80px 18px;display:flex;align-items:center;gap:14px;" class="rv">Onboarding &amp; main screens<div style="flex:1;height:1px;background:var(--warm);"></div></div>
+  <div class="screens-scroll">
+
+    <!-- FOCUS AREAS -->
+    <div class="scol rv d1">
+    <div class="iphf">
+      <div class="scf" style="background:var(--cream);">
+        <div class="sbf" style="color:var(--deep);"><span style="font-size:11px;font-weight:700;">9:41</span></div>
+        <div class="pbf" style="gap:0;">
+          <div style="display:flex;gap:4px;margin-bottom:10px;"><div style="flex:1;height:3px;background:var(--deep);border-radius:2px;"></div><div style="flex:1;height:3px;background:var(--deep);border-radius:2px;"></div><div style="flex:1;height:3px;background:var(--warm);border-radius:2px;"></div></div>
+          <div style="font-family:'DM Serif Display',serif;font-size:16px;color:var(--deep);line-height:1.2;margin-bottom:3px;">Pick your focus areas</div>
+          <p style="font-size:9.5px;color:var(--muted);margin-bottom:10px;">Choose all that apply</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+            <div style="background:var(--deep);border-radius:12px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid var(--sage);"><span style="font-size:20px;">🧘</span><span style="font-size:9px;color:var(--mint);font-weight:600;">Meditation</span></div>
+            <div style="background:var(--deep);border-radius:12px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid var(--sage);"><span style="font-size:20px;">😴</span><span style="font-size:9px;color:var(--mint);font-weight:600;">Sleep</span></div>
+            <div class="cwf" style="height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;"><span style="font-size:20px;">💪</span><span style="font-size:9px;color:var(--muted);">Fitness</span></div>
+            <div class="cwf" style="height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;"><span style="font-size:20px;">🍽️</span><span style="font-size:9px;color:var(--muted);">Nutrition</span></div>
+            <div class="cwf" style="height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;"><span style="font-size:20px;">✍️</span><span style="font-size:9px;color:var(--muted);">Journaling</span></div>
+            <div class="cwf" style="height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;"><span style="font-size:20px;">👥</span><span style="font-size:9px;color:var(--muted);">Community</span></div>
+          </div>
+          <div style="flex:1;"></div>
+          <div style="background:var(--deep);color:var(--mint);border-radius:12px;padding:10px;text-align:center;font-size:11px;font-weight:600;flex-shrink:0;">Next →</div>
+        </div>
+      </div>
+    </div>
+    <div class="slbl">Focus areas</div>
+    </div>
+
+    <!-- HOME -->
+    <div class="scol rv d2">
+    <div class="iphf">
+      <div class="scf" style="background:var(--bg);">
+        <div class="sbf" style="color:var(--deep);"><span style="font-size:11px;font-weight:700;">9:41</span></div>
+        <div class="pbf" style="gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><div><p style="font-size:9px;color:var(--muted);">Good morning,</p><div style="font-family:'DM Serif Display',serif;font-size:17px;color:var(--deep);">Priya ☀️</div></div><div style="width:32px;height:32px;background:var(--deep);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;">👤</div></div>
+          <div style="background:#FFF8E7;border-radius:11px;padding:8px 11px;display:flex;align-items:center;justify-content:space-between;border:1px solid #F0E2A0;"><div style="display:flex;align-items:center;gap:6px;"><span style="font-size:16px;">🔥</span><div><div style="font-size:10px;font-weight:600;color:var(--deep);">12-day streak!</div><p style="font-size:8px;color:var(--muted);">Keep it going today</p></div></div><span style="background:var(--deep);color:var(--mint);font-size:8px;font-weight:600;padding:2px 7px;border-radius:8px;">Active</span></div>
+          <div class="cdf" style="padding:11px;"><p style="font-size:8px;color:rgba(255,255,255,.5);font-weight:600;margin-bottom:4px;letter-spacing:.5px;">TODAY'S SESSION</p><div style="font-size:12px;font-weight:600;color:#fff;margin-bottom:7px;">5-min breathing</div><div style="background:rgba(255,255,255,.15);border-radius:4px;height:3px;margin-bottom:8px;"></div><div style="background:var(--mint);border-radius:9px;padding:8px;text-align:center;font-size:10px;font-weight:600;color:var(--deep);">Start →</div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+            <div class="cwf" style="text-align:center;padding:10px 6px;"><div style="font-size:20px;margin-bottom:3px;">🎵</div><div style="font-size:10px;font-weight:600;color:var(--deep);">Sleep</div><p style="font-size:8px;color:var(--muted);">Stories &amp; sounds</p></div>
+            <div class="cwf" style="text-align:center;padding:10px 6px;"><div style="font-size:20px;margin-bottom:3px;">✍️</div><div style="font-size:10px;font-weight:600;color:var(--deep);">Journal</div><p style="font-size:8px;color:var(--muted);">Daily reflection</p></div>
+            <div class="cwf" style="text-align:center;padding:10px 6px;"><div style="font-size:20px;margin-bottom:3px;">💪</div><div style="font-size:10px;font-weight:600;color:var(--deep);">Workout</div><p style="font-size:8px;color:var(--muted);">4/5 this week</p></div>
+            <div class="cwf" style="text-align:center;padding:10px 6px;"><div style="font-size:20px;margin-bottom:3px;">🩺</div><div style="font-size:10px;font-weight:600;color:var(--deep);">Consult</div><p style="font-size:8px;color:var(--muted);">Book a session</p></div>
+          </div>
+        </div>
+        <div class="bnf" style="background:#fff;">
+          <div class="bnif" style="color:var(--deep);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span style="color:var(--deep);font-weight:600;">Home</span><div class="bdotf"></div></div>
+          <div class="bnif" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Explore</span></div>
+          <div class="bnif" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg><span>Community</span></div>
+          <div class="bnif" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="slbl">Home</div>
+    </div>
+
+    <!-- EXPLORE -->
+    <div class="scol rv d3">
+    <div class="iphf">
+      <div class="scf" style="background:var(--bg);">
+        <div class="sbf" style="color:var(--deep);"><span style="font-size:11px;font-weight:700;">9:41</span></div>
+        <div class="pbf" style="gap:7px;">
+          <div style="font-family:'DM Serif Display',serif;font-size:17px;color:var(--deep);">Explore</div>
+          <div class="cwf" style="display:flex;align-items:center;gap:7px;padding:8px 10px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span style="font-size:10px;color:var(--muted);">Search meditations, workouts…</span></div>
+          <div style="display:flex;gap:5px;"><span style="background:var(--deep);color:var(--mint);font-size:8.5px;font-weight:600;padding:3px 10px;border-radius:12px;">All</span><span style="background:#fff;color:var(--muted);font-size:8.5px;padding:3px 10px;border-radius:12px;border:1px solid var(--warm);">Meditate</span><span style="background:#fff;color:var(--muted);font-size:8.5px;padding:3px 10px;border-radius:12px;border:1px solid var(--warm);">Sleep</span><span style="background:#fff;color:var(--muted);font-size:8.5px;padding:3px 10px;border-radius:12px;border:1px solid var(--warm);">Move</span></div>
+          <div class="cdf" style="display:flex;align-items:center;gap:9px;height:50px;padding:0 10px;"><div style="width:32px;height:32px;border-radius:9px;background:rgba(168,213,186,.18);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">🌿</div><div style="flex:1;"><div style="font-size:11px;font-weight:600;color:#fff;">Morning Calm</div><p style="font-size:8.5px;color:rgba(255,255,255,.5);">10 min · Meditation</p></div><div style="background:var(--mint);color:var(--deep);border-radius:8px;padding:4px 9px;font-size:9px;font-weight:600;flex-shrink:0;">Play</div></div>
+          <div class="cwf" style="display:flex;align-items:center;gap:9px;height:50px;padding:0 10px;"><div style="width:32px;height:32px;border-radius:9px;background:#E8F3FF;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">🌙</div><div style="flex:1;"><div style="font-size:11px;font-weight:600;color:var(--deep);">Deep Sleep Story</div><p style="font-size:8.5px;color:var(--muted);">20 min · Sleep aid</p></div><div style="background:var(--deep);color:var(--mint);border-radius:8px;padding:4px 9px;font-size:9px;font-weight:600;flex-shrink:0;">Play</div></div>
+          <div class="cwf" style="display:flex;align-items:center;gap:9px;height:50px;padding:0 10px;"><div style="width:32px;height:32px;border-radius:9px;background:#FEF0EB;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">🏃</div><div style="flex:1;"><div style="font-size:11px;font-weight:600;color:var(--deep);">30-min HIIT</div><p style="font-size:8.5px;color:var(--muted);">Intermediate · 310 cal</p></div><div style="background:var(--accent);color:#fff;border-radius:8px;padding:4px 9px;font-size:9px;font-weight:600;flex-shrink:0;">Start</div></div>
+          <div class="cwf" style="display:flex;align-items:center;gap:9px;height:50px;padding:0 10px;"><div style="width:32px;height:32px;border-radius:9px;background:#F0EBF8;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">💆</div><div style="flex:1;"><div style="font-size:11px;font-weight:600;color:var(--deep);">Anxiety Relief</div><p style="font-size:8.5px;color:var(--muted);">15 min · Breathwork</p></div><div style="background:var(--lav);color:#fff;border-radius:8px;padding:4px 9px;font-size:9px;font-weight:600;flex-shrink:0;">Play</div></div>
+        </div>
+        <div class="bnf" style="background:#fff;">
+          <div class="bnif" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></div>
+          <div class="bnif" style="color:var(--deep);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span style="color:var(--deep);font-weight:600;">Explore</span><div class="bdotf"></div></div>
+          <div class="bnif" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg><span>Community</span></div>
+          <div class="bnif" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="slbl">Explore</div>
+    </div>
+
+    <!-- COMMUNITY -->
+    <div class="scol rv d4">
+    <div class="iphf">
+      <div class="scf" style="background:var(--bg);">
+        <div class="sbf" style="color:var(--deep);"><span style="font-size:11px;font-weight:700;">9:41</span></div>
+        <div class="pbf" style="gap:7px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-family:'DM Serif Display',serif;font-size:17px;color:var(--deep);">Community</div><span style="font-size:16px;">🔔</span></div>
+          <div style="display:flex;gap:5px;"><span style="background:var(--deep);color:var(--mint);font-size:8.5px;font-weight:600;padding:3px 10px;border-radius:12px;">Feed</span><span style="background:#fff;color:var(--muted);font-size:8.5px;padding:3px 10px;border-radius:12px;border:1px solid var(--warm);">Circles</span><span style="background:#fff;color:var(--muted);font-size:8.5px;padding:3px 10px;border-radius:12px;border:1px solid var(--warm);">Challenges</span></div>
+          <div class="cdf" style="padding:11px;"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px;"><div><p style="font-size:8px;color:rgba(255,255,255,.5);font-weight:600;letter-spacing:.5px;margin-bottom:2px;">ACTIVE CHALLENGE</p><div style="font-size:12px;font-weight:600;color:#fff;">30-Day Calm Sprint</div></div><span style="background:rgba(168,213,186,.2);color:var(--mint);font-size:8px;padding:3px 8px;border-radius:8px;">Day 12</span></div><div style="background:rgba(255,255,255,.15);border-radius:3px;height:4px;margin-bottom:5px;"><div style="width:40%;height:4px;border-radius:3px;background:var(--mint);"></div></div><p style="font-size:8.5px;color:rgba(255,255,255,.45);">3,241 participants · 18 days left</p></div>
+          <div class="cwf" style="padding:10px;"><div style="display:flex;align-items:center;gap:7px;margin-bottom:6px;"><div style="width:26px;height:26px;border-radius:50%;background:#D4EBE0;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;">🌸</div><div><div style="font-size:10px;font-weight:600;color:var(--deep);">Meera S.</div><p style="font-size:8px;color:var(--muted);">2 hours ago</p></div></div><p style="font-size:10px;color:var(--deep);line-height:1.45;margin-bottom:6px;">"14-day streak! Anxiety reduced so much. This community keeps me going 💚"</p><div style="display:flex;gap:10px;"><span style="font-size:9px;color:var(--sage);">❤️ 24</span><span style="font-size:9px;color:var(--muted);">💬 8</span></div></div>
+          <div class="cwf" style="padding:10px;"><div style="display:flex;align-items:center;gap:7px;margin-bottom:6px;"><div style="width:26px;height:26px;border-radius:50%;background:#EDE0D4;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;">🌊</div><div><div style="font-size:10px;font-weight:600;color:var(--deep);">Rahul K.</div><p style="font-size:8px;color:var(--muted);">5 hours ago</p></div></div><p style="font-size:10px;color:var(--deep);line-height:1.45;margin-bottom:6px;">"Slept 7.5 hrs last night for the first time in months!"</p><div style="display:flex;gap:10px;"><span style="font-size:9px;color:var(--sage);">❤️ 41</span><span style="font-size:9px;color:var(--muted);">💬 12</span></div></div>
+        </div>
+        <div class="bnf" style="background:#fff;">
+          <div class="bnif" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></div>
+          <div class="bnif" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Explore</span></div>
+          <div class="bnif" style="color:var(--deep);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg><span style="color:var(--deep);font-weight:600;">Community</span><div class="bdotf"></div></div>
+          <div class="bnif" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="slbl">Community</div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="scol rv d5">
+    <div class="iphf">
+      <div class="scf" style="background:var(--bg);">
+        <div class="sbf" style="color:var(--deep);"><span style="font-size:11px;font-weight:700;">9:41</span></div>
+        <div class="pbf" style="gap:8px;">
+          <div style="text-align:center;padding:3px 0 2px;"><div style="width:58px;height:58px;border-radius:50%;background:var(--mint);margin:0 auto 7px;display:flex;align-items:center;justify-content:center;font-size:24px;border:3px solid var(--deep);">🧘</div><div style="font-family:'DM Serif Display',serif;font-size:15px;color:var(--deep);">Priya Sharma</div><p style="font-size:9px;color:var(--muted);"><a href="mailto:priya@email.com">priya@email.com</a></p><div style="display:flex;justify-content:center;gap:5px;margin-top:5px;"><span style="background:var(--deep);color:var(--mint);font-size:8px;font-weight:600;padding:3px 8px;border-radius:10px;">🔥 12 streak</span><span style="background:#FEF0EB;color:var(--accent);font-size:8px;font-weight:600;padding:3px 8px;border-radius:10px;">Level 4</span></div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+            <div class="cwf" style="text-align:center;padding:9px 4px;"><div style="font-size:14px;font-weight:600;color:var(--deep);">47</div><p style="font-size:8px;color:var(--muted);">Sessions</p></div>
+            <div class="cwf" style="text-align:center;padding:9px 4px;"><div style="font-size:14px;font-weight:600;color:var(--deep);">7.2</div><p style="font-size:8px;color:var(--muted);">Avg mood</p></div>
+            <div class="cwf" style="text-align:center;padding:9px 4px;"><div style="font-size:14px;font-weight:600;color:var(--deep);">32d</div><p style="font-size:8px;color:var(--muted);">Member</p></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div class="cwf" style="display:flex;align-items:center;justify-content:space-between;height:42px;padding:0 12px;"><div style="display:flex;align-items:center;gap:9px;"><span style="font-size:14px;">🔔</span><span style="font-size:11px;font-weight:500;color:var(--deep);">Notifications</span></div><span style="color:var(--muted);font-size:14px;">›</span></div>
+            <div class="cwf" style="display:flex;align-items:center;justify-content:space-between;height:42px;padding:0 12px;"><div style="display:flex;align-items:center;gap:9px;"><span style="font-size:14px;">🩺</span><span style="font-size:11px;font-weight:500;color:var(--deep);">My Consultations</span></div><span style="color:var(--muted);font-size:14px;">›</span></div>
+            <div class="cwf" style="display:flex;align-items:center;justify-content:space-between;height:42px;padding:0 12px;"><div style="display:flex;align-items:center;gap:9px;"><span style="font-size:14px;">⚙️</span><span style="font-size:11px;font-weight:500;color:var(--deep);">Settings</span></div><span style="color:var(--muted);font-size:14px;">›</span></div>
+          </div>
+        </div>
+        <div class="bnf" style="background:#fff;">
+          <div class="bnif" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></div>
+          <div class="bnif" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Explore</span></div>
+          <div class="bnif" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg><span>Community</span></div>
+          <div class="bnif" style="color:var(--deep);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span style="color:var(--deep);font-weight:600;">Profile</span><div class="bdotf"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="slbl">Profile</div>
+    </div>
+
+  </div><!-- /main scroll -->
+
+  <!-- Group label: Trackers -->
+  <div style="font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--muted);padding:32px 80px 18px;display:flex;align-items:center;gap:14px;" class="rv">Trackers &amp; check-in<div style="flex:1;height:1px;background:var(--warm);"></div></div>
+  <div class="screens-scroll">
+
+    <!-- MOOD CHECK-IN -->
+    <div class="scol rv d1">
+    <div class="iphf">
+      <div class="scf" style="background:var(--cream);">
+        <div class="sbf" style="color:var(--deep);"><span style="font-size:11px;font-weight:700;">9:41</span></div>
+        <div class="pbf" style="gap:0;">
+          <p style="font-size:9px;color:var(--muted);font-weight:600;letter-spacing:1px;margin-bottom:4px;">DAILY CHECK-IN</p>
+          <div style="font-family:'DM Serif Display',serif;font-size:17px;color:var(--deep);line-height:1.2;margin-bottom:12px;">How are you feeling right now?</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:10px;">
+            <div style="background:var(--deep);border-radius:11px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:2px solid var(--sage);"><span style="font-size:20px;">😊</span><span style="font-size:8px;color:var(--mint);font-weight:600;">Happy</span></div>
+            <div class="cwf" style="height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;"><span style="font-size:20px;">😐</span><span style="font-size:8px;color:var(--muted);">Neutral</span></div>
+            <div class="cwf" style="height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;"><span style="font-size:20px;">😔</span><span style="font-size:8px;color:var(--muted);">Low</span></div>
+            <div class="cwf" style="height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;"><span style="font-size:20px;">😤</span><span style="font-size:8px;color:var(--muted);">Stressed</span></div>
+            <div class="cwf" style="height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;"><span style="font-size:20px;">😴</span><span style="font-size:8px;color:var(--muted);">Tired</span></div>
+            <div class="cwf" style="height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;"><span style="font-size:20px;">😰</span><span style="font-size:8px;color:var(--muted);">Anxious</span></div>
+          </div>
+          <div style="font-size:10px;font-weight:600;color:var(--deep);margin-bottom:6px;">What's on your mind?</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;"><span style="background:var(--deep);color:var(--mint);font-size:8px;font-weight:600;padding:3px 9px;border-radius:12px;">Work pressure</span><span style="background:#fff;color:var(--muted);font-size:8px;padding:3px 9px;border-radius:12px;border:1px solid var(--warm);">Family</span><span style="background:#fff;color:var(--muted);font-size:8px;padding:3px 9px;border-radius:12px;border:1px solid var(--warm);">Health</span><span style="background:#fff;color:var(--muted);font-size:8px;padding:3px 9px;border-radius:12px;border:1px solid var(--warm);">Sleep</span></div>
+          <div style="flex:1;"></div>
+          <div style="background:var(--deep);color:var(--mint);border-radius:12px;padding:10px;text-align:center;font-size:11px;font-weight:600;flex-shrink:0;">Continue →</div>
+        </div>
+        <div class="bnf" style="background:var(--cream);border-top:1px solid var(--warm);">
+          <div class="bnif" style="color:var(--deep);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span style="color:var(--deep);font-weight:600;">Home</span><div class="bdotf"></div></div>
+          <div class="bnif" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Explore</span></div>
+          <div class="bnif" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>Community</span></div>
+          <div class="bnif" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="slbl">Mood check-in</div>
+    </div>
+
+    <!-- MOOD TRACKER -->
+    <div class="scol rv d2">
+    <div class="iphf">
+      <div class="scf" style="background:var(--bg);">
+        <div class="sbf" style="color:var(--deep);"><span style="font-size:11px;font-weight:700;">9:41</span></div>
+        <div class="pbf" style="gap:8px;">
+          <div><div style="font-family:'DM Serif Display',serif;font-size:16px;color:var(--deep);">Mood tracker</div><p style="font-size:9px;color:var(--muted);margin-top:2px;">Last 7 days</p></div>
+          <div class="cdf" style="padding:10px;">
+            <div style="width:100%;height:52px;overflow:hidden;display:flex;align-items:flex-end;gap:3px;margin-bottom:5px;flex-shrink:0;">
+              <div style="flex:1;height:78%;background:var(--mint);border-radius:3px 3px 0 0;"></div>
+              <div style="flex:1;height:48%;background:rgba(168,213,186,.6);border-radius:3px 3px 0 0;"></div>
+              <div style="flex:1;height:92%;background:var(--mint);border-radius:3px 3px 0 0;"></div>
+              <div style="flex:1;height:30%;background:var(--accent);border-radius:3px 3px 0 0;opacity:.85;"></div>
+              <div style="flex:1;height:64%;background:rgba(168,213,186,.75);border-radius:3px 3px 0 0;"></div>
+              <div style="flex:1;height:100%;background:var(--mint);border-radius:3px 3px 0 0;"></div>
+              <div style="flex:1;height:84%;background:var(--mintD);border-radius:3px 3px 0 0;"></div>
+            </div>
+            <div style="display:flex;gap:3px;margin-bottom:7px;"><div style="flex:1;text-align:center;font-size:7.5px;color:rgba(255,255,255,.45);">M</div><div style="flex:1;text-align:center;font-size:7.5px;color:rgba(255,255,255,.45);">T</div><div style="flex:1;text-align:center;font-size:7.5px;color:rgba(255,255,255,.45);">W</div><div style="flex:1;text-align:center;font-size:7.5px;color:rgba(255,255,255,.45);">T</div><div style="flex:1;text-align:center;font-size:7.5px;color:rgba(255,255,255,.45);">F</div><div style="flex:1;text-align:center;font-size:7.5px;color:rgba(255,255,255,.62);font-weight:600;">S</div><div style="flex:1;text-align:center;font-size:7.5px;color:rgba(255,255,255,.45);">S</div></div>
+            <div style="height:1px;background:rgba(255,255,255,.1);margin-bottom:7px;"></div>
+            <div style="display:flex;justify-content:space-between;"><div><p style="font-size:7.5px;color:rgba(255,255,255,.5);">Avg mood</p><div style="font-size:15px;font-weight:600;color:var(--mint);line-height:1;">7.2<span style="font-size:9px;opacity:.7;"> /10</span></div></div><div style="text-align:center;"><p style="font-size:7.5px;color:rgba(255,255,255,.5);">This week</p><div style="font-size:13px;font-weight:600;color:var(--mint);line-height:1;">+12%</div></div><div style="text-align:right;"><p style="font-size:7.5px;color:rgba(255,255,255,.5);">Best day</p><div style="font-size:13px;font-weight:600;color:var(--mint);line-height:1;">Sat</div></div></div>
+          </div>
+          <div style="font-size:10px;font-weight:600;color:var(--deep);">Mood triggers</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;"><span style="background:#D4EBE0;color:var(--deep);font-size:8px;font-weight:600;padding:3px 8px;border-radius:9px;">Work stress</span><span style="background:#FDE8E1;color:var(--accent);font-size:8px;font-weight:600;padding:3px 8px;border-radius:9px;">Fatigue</span><span style="background:#D4EBE0;color:var(--deep);font-size:8px;font-weight:600;padding:3px 8px;border-radius:9px;">Exercise</span><span style="background:#D0E8F2;color:#1E6A8A;font-size:8px;font-weight:600;padding:3px 8px;border-radius:9px;">Social</span></div>
+          <div class="cwf" style="padding:9px 10px;"><div style="font-size:10px;font-weight:600;color:var(--deep);margin-bottom:3px;">Weekly insight</div><p style="font-size:9px;color:var(--muted);line-height:1.45;">Mood peaks when you exercise. Try to move at least 20 min today.</p></div>
+        </div>
+        <div class="bnf" style="background:#fff;">
+          <div class="bnif" style="color:var(--deep);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span style="color:var(--deep);font-weight:600;">Home</span><div class="bdotf"></div></div>
+          <div class="bnif" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Explore</span></div>
+          <div class="bnif" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>Community</span></div>
+          <div class="bnif" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="slbl">Mood tracker</div>
+    </div>
+
+    <!-- SLEEP TRACKER -->
+    <div class="scol rv d3">
+    <div class="iphf">
+      <div class="scf" style="background:#080714;">
+        <div class="sbf" style="color:rgba(255,255,255,.55);padding-top:16px;"><span style="font-size:11px;font-weight:700;color:#fff;">9:41</span></div>
+        <div class="pbf" style="gap:8px;">
+          <div><div style="font-family:'DM Serif Display',serif;font-size:16px;color:#fff;">Sleep tracker</div><p style="font-size:9px;color:rgba(255,255,255,.4);margin-top:2px;">Last night · Sun 15 Mar</p></div>
+          <div style="background:#12102A;border-radius:13px;padding:12px;border:1px solid rgba(123,188,214,.18);">
+            <div style="display:flex;justify-content:space-between;margin-bottom:10px;"><div><p style="font-size:8px;color:rgba(255,255,255,.4);margin-bottom:2px;">BEDTIME</p><div style="font-size:14px;font-weight:600;color:#fff;">10:45 PM</div></div><div style="font-family:'DM Serif Display',serif;font-size:24px;color:var(--sky);">7h 45m</div><div style="text-align:right;"><p style="font-size:8px;color:rgba(255,255,255,.4);margin-bottom:2px;">WAKE UP</p><div style="font-size:14px;font-weight:600;color:#fff;">6:30 AM</div></div></div>
+            <div style="width:100%;height:8px;border-radius:4px;overflow:hidden;display:flex;margin-bottom:6px;"><div style="width:20%;background:#2A3480;"></div><div style="width:50%;background:var(--sky);"></div><div style="width:20%;background:#7BBCD6;opacity:.65;"></div><div style="width:10%;background:#B8D8F0;opacity:.4;"></div></div>
+            <div style="display:flex;justify-content:center;gap:12px;margin-bottom:10px;"><span style="font-size:8px;color:rgba(255,255,255,.4);">■ Deep</span><span style="font-size:8px;color:rgba(255,255,255,.4);">■ REM</span><span style="font-size:8px;color:rgba(255,255,255,.4);">■ Light</span></div>
+            <div style="width:100%;height:28px;display:flex;align-items:flex-end;gap:3px;"><div style="flex:1;height:60%;background:rgba(123,188,214,.4);border-radius:2px 2px 0 0;"></div><div style="flex:1;height:75%;background:rgba(123,188,214,.5);border-radius:2px 2px 0 0;"></div><div style="flex:1;height:50%;background:rgba(123,188,214,.35);border-radius:2px 2px 0 0;"></div><div style="flex:1;height:85%;background:rgba(123,188,214,.55);border-radius:2px 2px 0 0;"></div><div style="flex:1;height:65%;background:rgba(123,188,214,.45);border-radius:2px 2px 0 0;"></div><div style="flex:1;height:90%;background:var(--sky);border-radius:2px 2px 0 0;opacity:.8;"></div><div style="flex:1;height:100%;background:var(--sky);border-radius:2px 2px 0 0;"></div></div>
+            <div style="display:flex;gap:3px;margin-top:3px;"><div style="flex:1;text-align:center;font-size:7px;color:rgba(255,255,255,.3);">M</div><div style="flex:1;text-align:center;font-size:7px;color:rgba(255,255,255,.3);">T</div><div style="flex:1;text-align:center;font-size:7px;color:rgba(255,255,255,.3);">W</div><div style="flex:1;text-align:center;font-size:7px;color:rgba(255,255,255,.3);">T</div><div style="flex:1;text-align:center;font-size:7px;color:rgba(255,255,255,.3);">F</div><div style="flex:1;text-align:center;font-size:7px;color:rgba(255,255,255,.3);">S</div><div style="flex:1;text-align:center;font-size:7px;color:var(--sky);">S</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+            <div style="background:#12102A;border-radius:10px;padding:9px;text-align:center;border:1px solid rgba(255,255,255,.07);"><div style="font-size:14px;font-weight:600;color:var(--sky);">82</div><p style="font-size:8px;color:rgba(255,255,255,.4);margin-top:2px;">Score</p></div>
+            <div style="background:#12102A;border-radius:10px;padding:9px;text-align:center;border:1px solid rgba(255,255,255,.07);"><div style="font-size:11px;font-weight:600;color:var(--sky);">2h 10m</div><p style="font-size:8px;color:rgba(255,255,255,.4);margin-top:2px;">Deep</p></div>
+            <div style="background:#12102A;border-radius:10px;padding:9px;text-align:center;border:1px solid rgba(255,255,255,.07);"><div style="font-size:14px;font-weight:600;color:var(--accent);">3</div><p style="font-size:8px;color:rgba(255,255,255,.4);margin-top:2px;">Wake-ups</p></div>
+          </div>
+          <div style="background:#12102A;border-radius:10px;padding:9px 10px;border:1px solid rgba(255,255,255,.07);"><div style="font-size:10px;font-weight:600;color:#fff;margin-bottom:3px;">Tonight's goal</div><p style="font-size:9px;color:rgba(255,255,255,.42);line-height:1.45;">Wind down by 10 PM. Avoid screens 30 min before bed.</p></div>
+        </div>
+        <div class="bnf" style="background:#12102A;border-top:1px solid rgba(255,255,255,.08);">
+          <div class="bnif" style="color:rgba(255,255,255,.35);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></div>
+          <div class="bnif" style="color:rgba(255,255,255,.35);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Explore</span></div>
+          <div class="bnif" style="color:rgba(255,255,255,.35);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>Community</span></div>
+          <div class="bnif" style="color:var(--sky);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span style="color:var(--sky);font-weight:600;">Profile</span><div style="width:4px;height:4px;border-radius:50%;background:var(--sky);"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="slbl">Sleep tracker</div>
+    </div>
+
+    <!-- WORKOUT TRACKER -->
+    <div class="scol rv d4">
+    <div class="iphf">
+      <div class="scf" style="background:var(--bg);">
+        <div class="sbf" style="color:var(--deep);"><span style="font-size:11px;font-weight:700;">9:41</span></div>
+        <div class="pbf" style="gap:8px;">
+          <div><div style="font-family:'DM Serif Display',serif;font-size:16px;color:var(--deep);">Workout tracker</div><p style="font-size:9px;color:var(--muted);margin-top:2px;">This week</p></div>
+          <div class="cdf" style="padding:11px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:9px;"><div style="text-align:center;"><p style="font-size:8px;color:rgba(255,255,255,.45);">SESSIONS</p><div style="font-size:18px;font-weight:600;color:var(--mint);">4/5</div></div><div style="text-align:center;"><p style="font-size:8px;color:rgba(255,255,255,.45);">CALORIES</p><div style="font-size:18px;font-weight:600;color:var(--mint);">1,240</div></div><div style="text-align:center;"><p style="font-size:8px;color:rgba(255,255,255,.45);">MINUTES</p><div style="font-size:18px;font-weight:600;color:var(--mint);">195</div></div></div>
+            <div style="width:100%;height:52px;display:flex;align-items:flex-end;gap:3px;margin-bottom:4px;">
+              <div style="flex:1;height:78%;background:var(--mint);border-radius:3px 3px 0 0;"></div>
+              <div style="flex:1;height:52%;background:rgba(168,213,186,.55);border-radius:3px 3px 0 0;"></div>
+              <div style="flex:1;height:96%;background:var(--mint);border-radius:3px 3px 0 0;"></div>
+              <div style="flex:1;height:10%;background:rgba(255,255,255,.18);border-radius:3px 3px 0 0;"></div>
+              <div style="flex:1;height:72%;background:rgba(168,213,186,.7);border-radius:3px 3px 0 0;"></div>
+              <div style="flex:1;height:100%;background:var(--mintD);border-radius:3px 3px 0 0;"></div>
+              <div style="flex:1;height:10%;background:rgba(255,255,255,.18);border-radius:3px 3px 0 0;"></div>
+            </div>
+            <div style="display:flex;gap:3px;"><div style="flex:1;text-align:center;font-size:7.5px;color:rgba(255,255,255,.45);">M</div><div style="flex:1;text-align:center;font-size:7.5px;color:rgba(255,255,255,.45);">T</div><div style="flex:1;text-align:center;font-size:7.5px;color:rgba(255,255,255,.45);">W</div><div style="flex:1;text-align:center;font-size:7.5px;color:rgba(255,255,255,.35);">T</div><div style="flex:1;text-align:center;font-size:7.5px;color:rgba(255,255,255,.45);">F</div><div style="flex:1;text-align:center;font-size:7.5px;color:rgba(255,255,255,.62);font-weight:600;">S</div><div style="flex:1;text-align:center;font-size:7.5px;color:rgba(255,255,255,.35);">S</div></div>
+          </div>
+          <div style="font-size:10px;font-weight:600;color:var(--deep);">Today's workouts</div>
+          <div class="cwf" style="display:flex;align-items:center;gap:9px;height:50px;padding:0 10px;"><div style="width:30px;height:30px;border-radius:9px;background:#D4EBE0;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">🏃</div><div style="flex:1;"><div style="font-size:11px;font-weight:600;color:var(--deep);">30-min HIIT</div><p style="font-size:8.5px;color:var(--muted);">310 cal · Intermediate</p></div><div style="background:var(--deep);color:var(--mint);border-radius:9px;padding:5px 10px;font-size:9px;font-weight:600;flex-shrink:0;">Start</div></div>
+          <div class="cwf" style="display:flex;align-items:center;gap:9px;height:50px;padding:0 10px;"><div style="width:30px;height:30px;border-radius:9px;background:#F0EBF8;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">🧘</div><div style="flex:1;"><div style="font-size:11px;font-weight:600;color:var(--deep);">Cool-down yoga</div><p style="font-size:8.5px;color:var(--muted);">15 min · Post-workout</p></div><div style="background:var(--lav);color:#fff;border-radius:9px;padding:5px 10px;font-size:9px;font-weight:600;flex-shrink:0;">Add</div></div>
+        </div>
+        <div class="bnf" style="background:#fff;">
+          <div class="bnif" style="color:var(--deep);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span style="color:var(--deep);font-weight:600;">Home</span><div class="bdotf"></div></div>
+          <div class="bnif" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Explore</span></div>
+          <div class="bnif" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>Community</span></div>
+          <div class="bnif" style="color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="slbl">Workout tracker</div>
+    </div>
+
+  </div><!-- /trackers scroll -->
+  <div style="padding-bottom:96px;"></div>
+</div>
+</section>
+
+<!-- ═══ DESKTOP SCREENS ═══ -->
+<div class="div rv"></div>
+<section id="desktop">
+<div class="wrap sec">
+  <div class="rv"><div class="overline">09 — Desktop Screens</div></div>
+  <div class="rv d1"><div class="sh">Web dashboard views</div></div>
+  <div class="rv d2"><p class="ssub">Full dashboard experience for power users — sidebar navigation, multi-panel layout, rich data visualisations.</p></div>
+
+  <!-- Desktop Home Dashboard -->
+  <div class="rv" style="margin-bottom:36px;">
+    <p style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;">Home Dashboard</p>
+    <div class="df">
+      <div class="dc"><div class="ddots"><div class="ddot" style="background:#FF5F57;"></div><div class="ddot" style="background:#FEBC2E;"></div><div class="ddot" style="background:#28C840;"></div></div><div class="durl">app.heal.com/dashboard</div></div>
+      <div class="dbody">
+        <div class="dside">
+          <div class="dlogo"><div style="width:28px;height:28px;background:var(--mint);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;">🌿</div><span style="font-family:'DM Serif Display',serif;font-size:18px;color:#fff;">Heal</span></div>
+          <div class="dnav">
+            <div class="dni act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</div>
+            <div class="dni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Explore</div>
+            <div class="dni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Community</div>
+            <div class="dni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm6-14v14"/></svg>Trackers</div>
+            <div class="dni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</div>
+          </div>
+        </div>
+        <div class="dmain">
+          <div class="dtop">
+            <div><p style="font-size:11px;color:var(--muted);">Good morning,</p><div style="font-family:'DM Serif Display',serif;font-size:20px;color:var(--deep);">Priya ☀️</div></div>
+            <div style="display:flex;align-items:center;gap:10px;"><span style="background:#FFF8E7;color:var(--gold);font-size:11px;font-weight:600;padding:5px 12px;border-radius:9px;border:1px solid #F0E2A0;">🔥 12-day streak</span><div style="width:32px;height:32px;background:var(--deep);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;">👤</div></div>
+          </div>
+          <div class="dcon">
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;">
+              <div class="dcard"><p style="font-size:10px;color:var(--muted);margin-bottom:3px;">Mood avg</p><div style="font-family:'DM Serif Display',serif;font-size:24px;color:var(--deep);">7.2</div><p style="font-size:10px;color:var(--sage);">↑ +12% this week</p></div>
+              <div class="dcard"><p style="font-size:10px;color:var(--muted);margin-bottom:3px;">Sleep avg</p><div style="font-family:'DM Serif Display',serif;font-size:24px;color:var(--deep);">7h 20m</div><p style="font-size:10px;color:var(--sage);">Goal achieved</p></div>
+              <div class="dcard"><p style="font-size:10px;color:var(--muted);margin-bottom:3px;">Workouts</p><div style="font-family:'DM Serif Display',serif;font-size:24px;color:var(--deep);">4/5</div><p style="font-size:10px;color:var(--accent);">1 session left</p></div>
+              <div class="dcdd"><p style="font-size:10px;color:rgba(255,255,255,.45);margin-bottom:3px;">Total sessions</p><div style="font-family:'DM Serif Display',serif;font-size:24px;color:var(--mint);">47</div><p style="font-size:10px;color:rgba(255,255,255,.4);">This month</p></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:13px;">
+              <div class="dcard">
+                <div style="font-size:12px;font-weight:600;color:var(--deep);margin-bottom:10px;">Today's plan</div>
+                <div style="display:flex;flex-direction:column;gap:7px;">
+                  <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:#D4EBE0;border-radius:10px;"><span style="font-size:15px;flex-shrink:0;">🧘</span><div style="flex:1;"><div style="font-size:12px;font-weight:600;color:var(--deep);">5-min breathing</div><p style="font-size:10px;color:var(--muted);">Recommended · Now</p></div><div style="background:var(--deep);color:var(--mint);border-radius:8px;padding:5px 11px;font-size:10px;font-weight:600;flex-shrink:0;">Start</div></div>
+                  <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--cream);border-radius:10px;"><span style="font-size:15px;flex-shrink:0;">🏃</span><div style="flex:1;"><div style="font-size:12px;font-weight:600;color:var(--deep);">30-min HIIT</div><p style="font-size:10px;color:var(--muted);">6:00 PM reminder set</p></div><span style="font-size:10px;color:var(--muted);background:var(--warm);padding:4px 10px;border-radius:8px;flex-shrink:0;">Scheduled</span></div>
+                  <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--cream);border-radius:10px;"><span style="font-size:15px;flex-shrink:0;">✍️</span><div style="flex:1;"><div style="font-size:12px;font-weight:600;color:var(--deep);">Evening journal</div><p style="font-size:10px;color:var(--muted);">3 prompts ready</p></div><span style="font-size:10px;color:var(--muted);background:var(--warm);padding:4px 10px;border-radius:8px;flex-shrink:0;">Tonight</span></div>
+                </div>
+              </div>
+              <div class="dcard">
+                <div style="font-size:12px;font-weight:600;color:var(--deep);margin-bottom:10px;">Weekly wellness chart</div>
+                <div style="width:100%;height:100px;display:flex;align-items:flex-end;gap:6px;margin-bottom:5px;">
+                  <div style="flex:1;height:65%;background:#D4EBE0;border-radius:4px 4px 0 0;"></div><div style="flex:1;height:48%;background:#D4EBE0;border-radius:4px 4px 0 0;opacity:.7;"></div><div style="flex:1;height:82%;background:var(--sage);border-radius:4px 4px 0 0;"></div><div style="flex:1;height:36%;background:var(--accent);border-radius:4px 4px 0 0;opacity:.7;"></div><div style="flex:1;height:70%;background:#D4EBE0;border-radius:4px 4px 0 0;"></div><div style="flex:1;height:95%;background:var(--deep);border-radius:4px 4px 0 0;"></div><div style="flex:1;height:78%;background:#D4EBE0;border-radius:4px 4px 0 0;"></div>
+                </div>
+                <div style="display:flex;gap:6px;margin-bottom:13px;"><div style="flex:1;text-align:center;font-size:10px;color:var(--muted);">M</div><div style="flex:1;text-align:center;font-size:10px;color:var(--muted);">T</div><div style="flex:1;text-align:center;font-size:10px;color:var(--muted);">W</div><div style="flex:1;text-align:center;font-size:10px;color:var(--muted);">T</div><div style="flex:1;text-align:center;font-size:10px;color:var(--muted);">F</div><div style="flex:1;text-align:center;font-size:10px;color:var(--deep);font-weight:600;">S</div><div style="flex:1;text-align:center;font-size:10px;color:var(--muted);">S</div></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div style="background:var(--cream);border-radius:9px;padding:9px;"><p style="font-size:10px;color:var(--muted);">Sleep score</p><div style="font-size:15px;font-weight:600;color:var(--deep);">82/100</div></div><div style="background:var(--cream);border-radius:9px;padding:9px;"><p style="font-size:10px;color:var(--muted);">Deep sleep</p><div style="font-size:15px;font-weight:600;color:var(--deep);">2h 10m</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ═══ THANK YOU + FEEDBACK ═══ -->
+<section id="ty">
+  <div class="orb" style="width:480px;height:480px;background:rgba(168,213,186,.1);top:-130px;right:-90px;"></div>
+  <div class="orb" style="width:280px;height:280px;background:rgba(224,122,95,.07);bottom:60px;left:-50px;"></div>
+  <div class="orb" style="width:180px;height:180px;background:rgba(155,142,196,.08);top:35%;right:18%;"></div>
+
+  <div style="max-width:680px;width:100%;position:relative;z-index:1;">
+    <div style="display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:28px;" class="rv">
+      <div style="width:44px;height:44px;background:var(--mint);border-radius:15px;display:flex;align-items:center;justify-content:center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3C8.5 3 5 6 5 10c0 5.5 7 13 7 13s7-7.5 7-13c0-4-3.5-7-7-7z" fill="#2D5A40"/><circle cx="12" cy="10" r="2.5" fill="#F7F3EE"/></svg></div>
+      <span style="font-family:'DM Serif Display',serif;font-size:24px;color:#fff;">Heal</span>
+    </div>
+
+    <h2 style="font-family:'DM Serif Display',serif;font-size:52px;color:#fff;line-height:1.06;margin-bottom:14px;" class="rv d1">Thank you<br/><em style="color:var(--mint);">for your time</em></h2>
+    <p style="font-size:16px;color:rgba(255,255,255,.52);line-height:1.78;margin-bottom:40px;max-width:500px;margin-left:auto;margin-right:auto;" class="rv d2">This portfolio represents 8 weeks of deep research, thoughtful design, and passionate iteration. Every screen was made with real users in mind — people trying to find a little more peace in their daily lives.</p>
+
+    <!-- Feedback card -->
+    <div style="background:rgba(255,255,255,.07);border-radius:22px;padding:32px;border:1px solid rgba(255,255,255,.12);max-width:500px;width:100%;margin:0 auto;" class="rv d3">
+      <div style="font-family:'DM Serif Display',serif;font-size:22px;color:#fff;margin-bottom:6px;">Leave your feedback</div>
+      <p style="font-size:13px;color:rgba(255,255,255,.42);margin-bottom:20px;">Your thoughts help me grow as a designer.</p>
+
+      <div style="font-size:12px;color:rgba(255,255,255,.45);margin-bottom:8px;text-align:center;">Rate this case study</div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-bottom:18px;" id="stars">
+        <span class="star" data-v="1">⭐</span><span class="star" data-v="2">⭐</span><span class="star" data-v="3">⭐</span><span class="star" data-v="4">⭐</span><span class="star" data-v="5">⭐</span>
+      </div>
+
+      <input class="fbi" type="text" placeholder="Your name (optional)" id="fb-name"/>
+      <textarea class="fbi" rows="3" placeholder="What did you think? Any suggestions or questions?" id="fb-msg"></textarea>
+      <button class="fbb" onclick="submitFeedback()">Send feedback ✦</button>
+    </div>
+
+    <!-- Links -->
+    <div style="display:flex;gap:14px;justify-content:center;margin-top:36px;flex-wrap:wrap;" class="rv d4">
+      <a href="mailto:ghindujareddy@gmail.com" style="display:flex;align-items:center;gap:7px;color:rgba(255,255,255,.48);font-size:13px;text-decoration:none;padding:8px 16px;border:1px solid rgba(255,255,255,.12);border-radius:18px;transition:all .2s;">✉️ Email me</a>
+      <a href="#" style="display:flex;align-items:center;gap:7px;color:rgba(255,255,255,.48);font-size:13px;text-decoration:none;padding:8px 16px;border:1px solid rgba(255,255,255,.12);border-radius:18px;transition:all .2s;">💼 LinkedIn</a>
+      <a href="#" style="display:flex;align-items:center;gap:7px;color:rgba(255,255,255,.48);font-size:13px;text-decoration:none;padding:8px 16px;border:1px solid rgba(255,255,255,.12);border-radius:18px;transition:all .2s;">🎨 Behance</a>
+      <a href="#" style="display:flex;align-items:center;gap:7px;color:rgba(255,255,255,.48);font-size:13px;text-decoration:none;padding:8px 16px;border:1px solid rgba(255,255,255,.12);border-radius:18px;transition:all .2s;">📐 Figma</a>
+    </div>
+
+    <p style="font-size:11px;color:rgba(255,255,255,.18);margin-top:44px;text-align:center;" class="rv d5">Heal — Self Care App · UI/UX Case Study © 2026 · All rights reserved</p>
+  </div>
+</section>
+
+<!-- ═══ SCRIPTS ═══ -->
+<script>
+// Scroll reveal
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('vis'); }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.rv,.rvl,.rvr,.rvs').forEach(el => io.observe(el));
+
+// Nav scroll
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('sc', window.scrollY > 40);
+});
+
+// Star rating
+let rating = 0;
+document.querySelectorAll('.star').forEach(s => {
+  s.addEventListener('click', function() {
+    rating = parseInt(this.dataset.v);
+    document.querySelectorAll('.star').forEach((x,i) => x.classList.toggle('on', i < rating));
+  });
+  s.addEventListener('mouseover', function() {
+    const v = parseInt(this.dataset.v);
+    document.querySelectorAll('.star').forEach((x,i) => x.style.filter = i < v ? 'grayscale(0)' : 'grayscale(1)');
+  });
+  s.addEventListener('mouseout', function() {
+        document.querySelectorAll('.star').forEach((x,i) => x.style.filter = i < rating ? 'grayscale(0)' : 'grayscale(1)');
+  });
+});
+
+function submitFeedback() {
+  const btn = document.querySelector('.fbb');
+  btn.textContent = '✓ Thank you! Your feedback means a lot.';
+  btn.style.background = '#D4EBE0';
+  btn.style.color = '#2D5A40';
+  btn.disabled = true;
+}
+</script>
+</body>
+</html>
